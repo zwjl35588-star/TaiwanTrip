@@ -1,0 +1,38 @@
+[
+  {
+    "file": "taipei.jpg",
+    "caption": "台北天际线",
+    "author": "© CEphoto, Uwe Aranas",
+    "title": "Taipei Taiwan Taipei-101-Tower-01.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Taipei_Taiwan_Taipei-101-Tower-01.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  {
+    "file": "jiufen.jpg",
+    "caption": "九份山城",
+    "author": "lumoplank",
+    "title": "A-mei Tea House.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:A-mei_Tea_House.jpg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+  },
+  {
+    "file": "lake.jpg",
+    "caption": "日月潭晨曦",
+    "author": "Jimmy Kao",
+    "title": "Morning At Sun Moon Lake (168919961).jpeg",
+    "source": "https://commons.wikimedia.org/wiki/File:Morning_At_Sun_Moon_Lake_(168919961).jpeg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  {
+    "file": "alishan.jpg",
+    "caption": "阿里山云海",
+    "author": "Huaiwun",
+    "title": "Alishan National Forest Recreation Area Sea of Clouds (Huaiwun).jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Alishan_National_Forest_Recreation_Area_Sea_of_Clouds_(Huaiwun).jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  }
+]

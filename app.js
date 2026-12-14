@@ -1,4 +1,5 @@
 const GOATCOUNTER_CODE = '';
+const BOARD_FORM_URL = '';
 
 const PLAN_STORAGE_KEY = `tw_trip_workspace_v1:${new URL('.', window.location.href).pathname}`;
 const CHECKLIST_STORAGE_KEY = 'tw_student_checklist_v1';
@@ -17,8 +18,16 @@ const CURRENCIES = [
 let trip;
 let DAY_META;
 let SPOTS;
+let pool;
+let sourceDayMeta;
+let plans;
 let dayNumbers;
-const planner = { departureDate: '', spots: {}, ...loadLocalData(PLAN_STORAGE_KEY) };
+let scheduledSpots;
+let planDays;
+const planner = {
+  departureDate: '', nickname: '', duration: 9, pace: 'full',
+  spots: {}, additions: {}, daily: {}, edits: {}, ...loadLocalData(PLAN_STORAGE_KEY),
+};
 const checklistState = loadLocalData(CHECKLIST_STORAGE_KEY);
 let currentDay = 'all';      // 'all' 或行程天数
 let quickFilter = 'all';     // 'all' | '必去' | '夜市' | 'student'
@@ -29,6 +38,7 @@ let map;
 let markersLayer;
 let routesLayer;
 const markerMap = new Map();
+const expandedSpots = new Set();
 const unavailableSpotPhotos = new Set();
 const htmlEntities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 
@@ -85,6 +95,7 @@ function getDayLabel(day) {
 }
 
 function getClosureWarning(spot) {
+  if (!spot) return '';
   const weekday = getTripDate(spot.day)?.getUTCDay();
   if (weekday === undefined || !spot.openDays || spot.openDays.includes(weekday)) return '';
   const closure = spot.closureText || `${spot.name}通常不营业，建议调换行程。`;
@@ -97,39 +108,6 @@ function renderClosureWarning(spot) {
   return `<p class="closure-warning" data-closure-spot="${escapeHtml(spot.id)}" ${warning ? '' : 'hidden'}>${escapeHtml(warning)}</p>`;
 }
 
-function initDepartureDate() {
-  const picker = document.getElementById('departure-date');
-  const clear = document.getElementById('btn-clear-departure');
-  picker.value = planner.departureDate;
-  planner.departureDate = picker.value;
-  clear.hidden = !picker.value;
-
-  const updateDate = () => {
-    planner.departureDate = picker.value;
-    clear.hidden = !picker.value;
-    saveLocalData(PLAN_STORAGE_KEY, planner);
-    renderDayPills();
-    updateMapStatus(getFilteredSpots());
-    document.querySelectorAll('#spot-groups [data-day-heading]').forEach(heading => {
-      heading.textContent = getDayLabel(heading.dataset.dayHeading);
-    });
-    document.querySelectorAll('#spot-groups [data-closure-spot]').forEach(banner => {
-      const spot = SPOTS.find(item => item.id === banner.dataset.closureSpot);
-      const warning = getClosureWarning(spot);
-      banner.textContent = warning;
-      banner.hidden = !warning;
-    });
-    const popup = markerMap.get(activeSpotId)?.getPopup();
-    if (popup?.isOpen()) popup.update();
-  };
-  picker.addEventListener('change', updateDate);
-  clear.addEventListener('click', () => {
-    picker.value = '';
-    updateDate();
-    picker.focus();
-  });
-}
-
 function getVisitStatus(spotId) {
   const status = planner.spots?.[spotId]?.status;
   return Object.hasOwn(VISIT_STATUSES, status) ? status : 'planned';
@@ -138,12 +116,13 @@ function getVisitStatus(spotId) {
 function updateVisitPlan(spotId, changes) {
   planner.spots ??= {};
   planner.spots[spotId] = { ...planner.spots[spotId], ...changes };
-  saveLocalData(PLAN_STORAGE_KEY, planner);
+  persistPlanner();
 }
 
 function updateCheckInProgress() {
-  const visited = SPOTS.filter(spot => getVisitStatus(spot.id) === 'visited').length;
-  document.getElementById('check-in-progress').textContent = `已打卡 ${visited}/${SPOTS.length}`;
+  const active = getSelectedSpots();
+  const visited = active.filter(spot => getVisitStatus(spot.id) === 'visited').length;
+  document.getElementById('check-in-progress').textContent = `已打卡 ${visited}/${active.length}`;
 }
 
 // 生成 Google Maps 零 API 费直达链接
@@ -169,42 +148,50 @@ function getPolicyBadgeClass(status) {
 
 // 显示底部轻量 Toast
 let toastTimer = null;
-function showToast(message) {
-  const el = document.getElementById('toast');
-  el.textContent = message;
-  el.classList.remove('opacity-0', 'translate-y-2');
-  el.classList.add('opacity-100', 'translate-y-0');
+function showToast(message, undo) {
+  const toast = document.getElementById('toast');
+  const button = document.getElementById('toast-undo');
+  const dialogs = document.querySelectorAll('dialog[open]:not(.onboarding-hero)');
+  (dialogs[dialogs.length - 1] || document.body).append(toast);
+  document.getElementById('toast-message').textContent = message;
+  toast.hidden = false;
+  button.hidden = !undo;
+  const dismiss = () => { toast.hidden = true; button.onclick = null; };
+  button.onclick = undo ? () => { dismiss(); undo(); } : null;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => {
-    el.classList.add('opacity-0', 'translate-y-2');
-    el.classList.remove('opacity-100', 'translate-y-0');
-  }, 2200);
+  toastTimer = setTimeout(dismiss, undo ? 3000 : 2400);
 }
 
-// 兼容 iFrame 的剪贴板复制（优先使用 execCommand 防止 Notion Embed 权限拦截）
-function copyTextToClipboard(text, successMsg) {
+async function copyTextToClipboard(text, successMsg, feedback = showToast) {
+  const selection = document.createElement('textarea');
+  const openDialogs = document.querySelectorAll('dialog[open]');
+  const activeDialog = openDialogs[openDialogs.length - 1];
+  selection.value = text;
+  selection.setAttribute('readonly', '');
+  selection.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+  (activeDialog || document.body).append(selection);
+  selection.select();
+  let copied = false;
   try {
-    const textarea = document.createElement('textarea');
-    textarea.value = text;
-    textarea.style.position = 'fixed';
-    textarea.style.opacity = '0';
-    document.body.appendChild(textarea);
-    textarea.select();
-    const ok = document.execCommand('copy');
-    document.body.removeChild(textarea);
-    if (ok) {
-      showToast(successMsg || '已复制到剪贴板');
-      return;
+    copied = document.execCommand('copy');
+    if (!copied && navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      copied = true;
     }
-  } catch (err) {
-    console.warn('execCommand copy fallback:', err);
+  } catch {
+    copied = false;
+  } finally {
+    selection.remove();
   }
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(() => {
-      showToast(successMsg || '已复制到剪贴板');
-    }).catch(() => {
-      showToast('复制失败，请手动选中地址复制');
-    });
+  if (copied) {
+    feedback(successMsg || '已复制到剪贴板');
+    if (feedback !== showToast) showToast(successMsg || '已复制到剪贴板');
+  } else {
+    const dialog = document.getElementById('clipboard-modal');
+    const field = document.getElementById('clipboard-text');
+    field.value = text;
+    dialog.showModal();
+    field.select();
   }
 }
 
@@ -214,8 +201,9 @@ function initMap() {
     maxZoom: 19,
     zoomControl: false
   });
-  if (SPOTS.length) {
-    fitRoute(SPOTS, false);
+  const route = getSelectedSpots().filter(isMapSpot);
+  if (route.length) {
+    fitRoute(route, false);
   } else {
     map.setView([0, 0], 2);
   }
@@ -295,33 +283,35 @@ function watchBasemap(layer, onUnavailable, consecutiveErrorLimit = Infinity) {
 function fitRoute(spots, animate) {
   if (!spots.length) return;
   const bounds = L.latLngBounds(spots.map(s => [s.lat, s.lng]));
-  map.fitBounds(bounds, { padding: [46, 46], maxZoom: 14, animate });
+  const options = { padding: [46, 46], maxZoom: 14 };
+  if (animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    map.stop();
+    map.flyToBounds(bounds, { ...options, duration: 0.65 });
+  } else {
+    map.fitBounds(bounds, { ...options, animate: false });
+  }
 }
 
-// 过滤当前符合条件的景点
+function isMapSpot(spot) {
+  return Number.isFinite(spot.lat) && Number.isFinite(spot.lng);
+}
+
+function getSelectedSpots() {
+  return scheduledSpots.filter(spot => getVisitStatus(spot.id) !== 'skipped');
+}
+
 function getFilteredSpots() {
-  return SPOTS.filter(spot => {
-    if (currentDay !== 'all' && spot.day !== Number(currentDay)) return false;
-
-    if (quickFilter === '必去' && spot.category !== '必去') return false;
+  const query = searchQuery.trim().toLowerCase();
+  return scheduledSpots.filter(spot => {
+    if (currentDay !== 'all' && spot.day !== currentDay) return false;
+    if (quickFilter === '必去' && !spot.must) return false;
     if (quickFilter === '夜市' && spot.category !== '夜市') return false;
-    if (quickFilter === 'student' && !['isic', 'online_deal', 'local_only'].includes(spot.studentPolicy.status)) return false;
-
-    if (searchQuery.trim() !== '') {
-      const q = searchQuery.trim().toLowerCase();
-      const haystack = [
-        spot.name,
-        spot.category,
-        spot.address,
-        spot.studentPolicy.label,
-        spot.studentPolicy.detail,
-        ...spot.reviews.pros,
-        spot.reviews.pitfall
-      ].join(' ').toLowerCase();
-      if (!haystack.includes(q)) return false;
-    }
-
-    return true;
+    if (quickFilter === 'student' && !['isic', 'online_deal', 'local_only'].includes(spot.studentPolicy?.status)) return false;
+    const haystack = [
+      spot.name, spot.category, spot.address, spot.studentPolicy?.label,
+      spot.studentPolicy?.detail, ...(spot.reviews?.pros || []), spot.reviews?.pitfall,
+    ].join(' ').toLowerCase();
+    return !query || haystack.includes(query);
   });
 }
 
@@ -425,13 +415,16 @@ function renderMap(spots, shouldFitBounds = false) {
 
     const icon = L.divIcon({
       className: 'custom-marker-wrap',
-      html: `<div class="marker-pin ${isActive ? 'active' : ''}" data-visit-status="${getVisitStatus(spot.id)}" style="background-color: ${escapeHtml(color)}; color: #fff;">${escapeHtml(labelNum)}</div>`,
+      html: `<div class="marker-pin ${isActive ? 'active' : ''} ${planner.style === 'food' && FOOD_SPOTS.has(spot.id) ? 'route-food' : ''}" data-visit-status="${getVisitStatus(spot.id)}" style="background-color: ${escapeHtml(color)}; color: #fff;">${escapeHtml(labelNum)}</div>`,
       iconSize: [30, 30],
       iconAnchor: [15, 15],
       popupAnchor: [0, -16]
     });
 
     const marker = L.marker([spot.lat, spot.lng], { icon, title: spot.name });
+    const tooltip = document.createElement('span');
+    tooltip.textContent = spot.name;
+    marker.bindTooltip(tooltip, { direction: 'top', offset: [0, -15], className: 'route-tooltip' });
 
     // 每次打开时读取当前出发日期，避免显示旧的休馆提示。
     marker.bindPopup(() => {
@@ -544,16 +537,23 @@ function renderSpotsList(spots) {
   const container = document.getElementById('spot-groups');
   document.getElementById('spot-count-label').textContent = `显示 ${spots.length} 个地点`;
 
-  const showEmptyDays = quickFilter === 'all' && !searchQuery.trim();
+  const isFiltering = quickFilter !== 'all' || Boolean(searchQuery.trim());
+  const previousStops = new Map();
+  const lastByDay = new Map();
+  for (const spot of getSelectedSpots().filter(isMapSpot)) {
+    previousStops.set(spot.id, lastByDay.get(spot.day));
+    lastByDay.set(spot.day, spot);
+  }
   const groups = dayNumbers.map(day => {
     if (currentDay !== 'all' && currentDay !== day) return '';
     const daySpots = spots.filter(spot => spot.day === day);
-    const emptyState = DAY_META[day].emptyState;
-    if (!daySpots.length && !(showEmptyDays && emptyState)) return '';
+    const emptyState = planner.edits[planKey()] ? null : DAY_META[day].emptyState;
+    if (currentDay === 'all' && isFiltering && !daySpots.length) return '';
     return `
       <section class="space-y-2.5" aria-labelledby="day-group-${day}">
         ${renderDayHeader(day)}
-        ${daySpots.length ? daySpots.map(renderSpotCard).join('') : renderEmptyDay(emptyState)}
+        ${renderDailyFields(day)}
+        ${daySpots.length ? daySpots.map(spot => spot.privateStop ? renderPrivateSpot(spot) : renderSpotCard(spot, previousStops.get(spot.id))).join('') : emptyState ? renderEmptyDay(emptyState) : '<p class="text-xs text-notionMuted">这一天没有符合当前筛选的景点。</p>'}
       </section>
     `;
   }).join('');
@@ -574,7 +574,8 @@ function renderDayHeader(day) {
         <span class="day-group-label" data-day-heading="${day}" style="--day-color:${escapeHtml(meta.color)}">${escapeHtml(getDayLabel(day))}</span>
         <span>${escapeHtml(meta.title)}</span>
       </h2>
-      ${meta.transport ? `<p class="transport-note"><strong>交通</strong><span>${escapeHtml(meta.transport)}</span></p>` : ''}
+      ${meta.transit ? `<p class="transport-note"><strong>交通</strong><span>${escapeHtml(meta.transit)}</span></p>` : ''}
+      <div class="daily-tags" data-daily-tags="${day}">${renderDailyTags(day)}</div>
     </div>
   `;
 }
@@ -599,10 +600,23 @@ function renderEmptyDay(emptyState) {
   `;
 }
 
-function renderSpotCard(spot) {
+function renderPrivateSpot(spot) {
+  return `<article class="private-stop" data-private-spot="${escapeHtml(spot.id)}">＋ 私藏点 <strong>${escapeHtml(spot.name)}</strong></article>`;
+}
+
+function transitUrl(previous, spot) {
+  const query = new URLSearchParams({
+    api: '1', origin: `${previous.lat},${previous.lng}`,
+    destination: `${spot.lat},${spot.lng}`, travelmode: 'transit',
+  });
+  return `https://www.google.com/maps/dir/?${query}`;
+}
+
+function renderSpotCard(spot, previous) {
   const isActive = spot.id === activeSpotId;
   const visitStatus = getVisitStatus(spot.id);
   const note = planner.spots?.[spot.id]?.note || '';
+  const expanded = expandedSpots.has(spot.id);
   const heading = `
     <div class="spot-banner-caption flex items-center gap-2.5 min-w-0">
       <div class="spot-banner-emoji w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center text-base shrink-0">
@@ -610,7 +624,9 @@ function renderSpotCard(spot) {
       </div>
       <div class="spot-card-name flex items-baseline flex-wrap gap-x-1.5 gap-y-1 min-w-0">
         <h3 class="text-sm font-bold">${escapeHtml(spot.name)}</h3>
-        <span class="text-[10px] px-1.5 py-0.5 rounded bg-black/30 font-medium shrink-0">${escapeHtml(spot.category)}</span>
+        <span class="spot-category">${escapeHtml(spot.category)}</span>
+        <span class="spot-priority">${spot.must ? '★ 必去' : spot.custom ? '＋ 自由加点' : '备选'}</span>
+        ${planner.style === 'food' && FOOD_SPOTS.has(spot.id) ? '<span class="food-spot">🍢 吃喝优先</span>' : ''}
       </div>
     </div>
     <div class="spot-rating text-right shrink-0">
@@ -623,12 +639,21 @@ function renderSpotCard(spot) {
       id="card-${escapeHtml(spot.id)}"
       data-spot-id="${escapeHtml(spot.id)}"
       data-visit-status="${visitStatus}"
+      data-expanded="${expanded}"
       class="spot-card bg-white border border-notionBorder rounded-2xl overflow-hidden cursor-pointer ${isActive ? 'active-card' : 'hover:border-[#C8C8C2]'}"
     >
       ${renderClosureWarning(spot)}
       ${renderSpotBanner(spot, heading)}
 
-      <!-- 卡片主体信息 -->
+      <p class="spot-highlight">${escapeHtml(spot.reviews.pros[0] || spot.studentPolicy.label)}</p>
+      <div class="spot-quick-actions">
+        <a href="${escapeHtml(getGoogleMapsUrl(spot))}" target="_blank" rel="noopener noreferrer" class="header-link" aria-label="在 Google Maps 打开">📍 地图</a>
+        ${previous ? `<a href="${escapeHtml(transitUrl(previous, spot))}" target="_blank" rel="noopener noreferrer" class="header-link" data-prev-station>🗺️ 从上一站导航</a>` : ''}
+        <label class="visit-choice"><span class="sr-only">打卡状态</span><select data-visit-select>${Object.entries(VISIT_STATUSES).map(([status, label]) => `<option value="${status}" ${status === visitStatus ? 'selected' : ''}>${label}</option>`).join('')}</select></label>
+        <button type="button" class="header-link" data-spot-expand aria-expanded="${expanded}" aria-controls="spot-detail-${escapeHtml(spot.id)}">${expanded ? '收起详情' : '展开详情'}</button>
+      </div>
+      <div class="spot-expand" id="spot-detail-${escapeHtml(spot.id)}" ${expanded ? '' : 'inert'}>
+      <div class="spot-expand-inner">
       <div class="spot-card-content p-3.5 space-y-2.5">
         <!-- 海外留学生门票/优惠高亮条 -->
         <div class="p-2 rounded-xl border text-[11px] leading-relaxed ${getPolicyBadgeClass(spot.studentPolicy.status)}">
@@ -685,23 +710,36 @@ function renderSpotCard(spot) {
         </div>
       </div>
       <div class="spot-workbench">
-        <div class="visit-controls" role="group" aria-label="${escapeHtml(spot.name)}的打卡状态">
-          ${Object.entries(VISIT_STATUSES).map(([status, label]) => `
-            <button type="button" data-set-visit="${status}" aria-pressed="${status === visitStatus}">${label}</button>
-          `).join('')}
-        </div>
         <details class="spot-note">
           <summary>我的个人备注</summary>
           <textarea rows="2" data-spot-note aria-label="${escapeHtml(spot.name)}的个人备注" placeholder="酒店、高铁车次、预约码…">\n${escapeHtml(note)}</textarea>
         </details>
       </div>
+      </div>
+      </div>
     </article>
   `;
 }
 
-function updateMarkerStatus(spotId) {
-  const pin = markerMap.get(spotId)?.getElement()?.querySelector('.marker-pin');
-  if (pin) pin.dataset.visitStatus = getVisitStatus(spotId);
+function toggleSpotCard(card) {
+  const id = card.dataset.spotId;
+  const opening = !expandedSpots.has(id);
+  if (opening) expandedSpots.add(id);
+  else expandedSpots.delete(id);
+  card.dataset.expanded = String(opening);
+  card.querySelector('.spot-expand').inert = !opening;
+  const button = card.querySelector('[data-spot-expand]');
+  button.setAttribute('aria-expanded', String(opening));
+  button.textContent = opening ? '收起详情' : '展开详情';
+}
+
+function updateDailyField(field) {
+  const day = field.closest('[data-daily-fields]').dataset.dailyFields;
+  const daily = planner.daily[planner.duration];
+  daily[day] ??= {};
+  daily[day][field.dataset.dailyKey] = field.value;
+  document.querySelectorAll(`[data-daily-tags="${day}"]`).forEach(tags => { tags.innerHTML = renderDailyTags(day); });
+  persistPlanner();
 }
 
 function initSpotWorkbench() {
@@ -709,32 +747,55 @@ function initSpotWorkbench() {
   list.addEventListener('click', event => {
     const card = event.target.closest('.spot-card');
     if (!card) return;
-    const spotId = card.dataset.spotId;
-    const statusButton = event.target.closest('[data-set-visit]');
-    const copyButton = event.target.closest('[data-copy-address]');
-    if (statusButton) {
-      const status = statusButton.dataset.setVisit;
-      updateVisitPlan(spotId, { status });
-      card.dataset.visitStatus = status;
-      card.querySelectorAll('[data-set-visit]').forEach(button => {
-        button.setAttribute('aria-pressed', button === statusButton);
+    const id = card.dataset.spotId;
+    const copy = event.target.closest('[data-copy-address]');
+    if (copy) {
+      copyTextToClipboard(copy.dataset.copyAddress, '已复制地址');
+    } else if (event.target.closest('[data-spot-expand]')) {
+      toggleSpotCard(card);
+    } else if (!event.target.closest('a, button, details, select, label, input, textarea, .spot-expand')) {
+      toggleSpotCard(card);
+      selectSpot(id, true, false);
+    }
+  });
+  list.addEventListener('change', event => {
+    const field = event.target;
+    if (!field.matches('[data-visit-select]')) return;
+    const id = field.closest('.spot-card').dataset.spotId;
+    const previous = getVisitStatus(id);
+    const status = field.value;
+    updateVisitPlan(id, { status });
+    renderAll();
+    if (status === 'skipped') {
+      showToast(`已跳过 · ${pool.get(id).name}`, () => {
+        if (getVisitStatus(id) !== 'skipped') return;
+        updateVisitPlan(id, { status: previous });
+        renderAll();
+        showToast('已恢复景点');
       });
-      updateMarkerStatus(spotId);
-      updateCheckInProgress();
-    } else if (copyButton) {
-      copyTextToClipboard(copyButton.dataset.copyAddress, '✅ 已复制地址');
-    } else if (!event.target.closest('a, button, details')) {
-      selectSpot(spotId, true, false);
     }
   });
   list.addEventListener('input', event => {
-    if (!event.target.matches('[data-spot-note]')) return;
-    const spotId = event.target.closest('.spot-card').dataset.spotId;
-    updateVisitPlan(spotId, { note: event.target.value });
+    const field = event.target;
+    if (field.matches('[data-daily-key]')) updateDailyField(field);
+    if (field.matches('[data-spot-note]')) updateVisitPlan(field.closest('.spot-card').dataset.spotId, { note: field.value });
   });
+
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  const hover = (event, active) => {
+    const card = event.target.closest('.spot-card');
+    if (!card || card.contains(event.relatedTarget)) return;
+    const marker = markerMap.get(card.dataset.spotId);
+    if (!marker) return;
+    marker.getElement()?.querySelector('.marker-pin')?.classList.toggle('route-hover', active);
+    marker.setZIndexOffset(active ? 500 : 0);
+    if (active) marker.openTooltip();
+    else marker.closeTooltip();
+  };
+  list.addEventListener('mouseover', event => hover(event, true));
+  list.addEventListener('mouseout', event => hover(event, false));
 }
 
-// 双向联动选中某个景点
 function selectSpot(spotId, flyToMap = true, scrollCard = true) {
   activeSpotId = spotId;
   const spot = SPOTS.find(s => s.id === spotId);
@@ -772,8 +833,9 @@ function selectSpot(spotId, flyToMap = true, scrollCard = true) {
 // 统一重新渲染
 function renderAll(shouldFitBounds = false) {
   const filtered = getFilteredSpots();
-  renderMap(filtered, shouldFitBounds);
+  renderMap(filtered.filter(spot => isMapSpot(spot) && getVisitStatus(spot.id) !== 'skipped'), shouldFitBounds);
   renderSpotsList(filtered);
+  updateCheckInProgress();
 }
 
 /**
@@ -794,7 +856,7 @@ function exportNotionCSV() {
 
   const rows = SPOTS.map(s => [
     s.name,
-    getDayLabel(s.day),
+    planner.duration === 9 ? getDayLabel(s.day) : sourceDayMeta[s.day].label,
     s.category,
     s.address,
     getGoogleMapsUrl(s),
@@ -890,10 +952,8 @@ function initPlanReset(modal) {
   });
   document.getElementById('btn-confirm-plan-reset').addEventListener('click', () => {
     planner.spots = {};
-    saveLocalData(PLAN_STORAGE_KEY, planner);
-    renderSpotsList(getFilteredSpots());
-    markerMap.forEach((_, id) => updateMarkerStatus(id));
-    updateCheckInProgress();
+    persistPlanner();
+    renderAll();
     hideConfirmation();
     modal.close();
     showToast('已清除本地打卡状态与备注');
@@ -946,12 +1006,197 @@ function initToolbox() {
  * 7. 事件绑定与启动
  * =========================================================================
  */
+function persistPlanner() {
+  saveLocalData(PLAN_STORAGE_KEY, planner);
+  if (location.hash.startsWith('#plan=')) {
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+}
+
+function rebuildPlan() {
+  const duration = Object.hasOwn(plans, planner.duration) ? Number(planner.duration) : 9;
+  const normalized = normalizePlanState({
+    ...planner, duration,
+    additions: planner.additions?.[duration],
+    daily: planner.daily?.[duration],
+  }, plans, pool);
+  planner.duration = normalized.duration;
+  planner.departureDate = normalized.departureDate;
+  planner.nickname = normalized.nickname;
+  planner.style = normalized.style;
+  planner.edits ??= {};
+  planner.additions ??= {};
+  planner.daily ??= {};
+  planner.spots ??= {};
+  planner.additions[duration] = normalized.additions;
+  planner.daily[duration] = normalized.daily;
+  planDays = plans[duration];
+  dayNumbers = planDays.map(({ day }) => day);
+  DAY_META = Object.fromEntries(planDays.map(day => [
+    day.day, {
+      label: `Day ${day.day}`,
+      color: sourceDayMeta[day.day].color,
+      emptyState: duration === 9 ? sourceDayMeta[day.day].emptyState : undefined,
+      ...day,
+    },
+  ]));
+  const saved = normalizeSlots(planner.edits[planKey()], duration, pool);
+  scheduledSpots = buildScheduledSpots(planDays, pool, saved || recommendSlots(planDays, pool, planner.style, normalized.additions));
+}
+
+function planKey() {
+  return `${planner.duration}:${planner.style}`;
+}
+
+function readShareState() {
+  return normalizePlanState({
+    duration: planner.duration,
+    nickname: planner.nickname,
+    departureDate: planner.departureDate,
+    style: planner.style,
+    slots: planner.edits[planKey()] || null,
+    skipped: SPOTS.filter(({ id }) => getVisitStatus(id) === 'skipped').map(({ id }) => id),
+    additions: planner.additions[planner.duration],
+    daily: planner.daily[planner.duration],
+  }, plans, pool);
+}
+
+function loadSharedPlan() {
+  if (!location.hash.startsWith('#plan=')) return '';
+  try {
+    const state = decodePlanHash(location.hash, plans, pool);
+    const { additions, daily, skipped, slots, ...settings } = state;
+    Object.assign(planner, settings);
+    if (slots) planner.edits[planKey()] = slots;
+    else delete planner.edits[planKey()];
+    planner.additions[settings.duration] = additions;
+    planner.daily[settings.duration] = daily;
+    SPOTS.forEach(({ id }) => {
+      if (skipped.includes(id)) {
+        planner.spots[id] = { ...planner.spots[id], status: 'skipped' };
+      } else if (getVisitStatus(id) === 'skipped') {
+        planner.spots[id].status = 'planned';
+      }
+    });
+    rebuildPlan();
+    saveLocalData(PLAN_STORAGE_KEY, planner);
+    return '已载入好友分享的专属行程';
+  } catch {
+    return '分享链接无法读取，当前行程仍可使用。';
+  }
+}
+
+function refreshPlan(shouldFit = true) {
+  const selected = [planner.nickname.trim(), ROUTE_NAMES[planner.duration], TRAVEL_STYLES[planner.style]];
+  if (planner.departureDate) selected.push(`${planner.departureDate.slice(5).replace('-', '/')}出发`);
+  document.getElementById('preference-summary').textContent = selected.filter(Boolean).join(' · ');
+  renderDayPills();
+  renderAll(shouldFit);
+}
+
+function applyPreferences(settings) {
+  Object.assign(planner, settings, { onboardedV22: true });
+  rebuildPlan();
+  currentDay = 'all';
+  activeSpotId = null;
+  document.getElementById('spots-list').scrollTop = 0;
+  persistPlanner();
+  refreshPlan();
+}
+
+function renderDailyTags(day) {
+  const values = planner.daily[planner.duration][day] || {};
+  return DAY_FIELDS.filter(({ key }) => values[key]?.trim()).map(({ label, key }) =>
+    `<span><strong>${label}</strong> ${escapeHtml(values[key])}</span>`
+  ).join('');
+}
+
+function renderDailyFields(day) {
+  const values = planner.daily[planner.duration][day] || {};
+  return `<details class="planner-disclosure daily-fields" data-daily-fields="${day}">
+    <summary>✏️ 填入当日专属安排</summary>
+    <div class="daily-field-grid">
+      ${DAY_FIELDS.map(({ key, label, placeholder }) => `
+        <label class="planner-field"><span>${label}</span><input type="text" data-daily-key="${key}" maxlength="${DAY_FIELD_LIMIT}" placeholder="${placeholder}" value="${escapeHtml(values[key] || '')}" /></label>
+      `).join('')}
+    </div>
+  </details>`;
+}
+
+function collectItinerary() {
+  const activeSpots = getSelectedSpots();
+  const first = getTripDate(1)?.toISOString().slice(0, 10);
+  const last = getTripDate(planner.duration)?.toISOString().slice(0, 10);
+  return {
+    title: `${planner.nickname.trim() ? planner.nickname.trim() + ' 的' : '我的'} ${planner.duration} 天台湾自由行计划`,
+    dateRange: first ? `${first} 至 ${last}` : '出发日期待定',
+    count: activeSpots.length,
+    pace: TRAVEL_STYLES[planner.style],
+    days: planDays.map(({ day, title, transit }) => {
+      const spots = activeSpots.filter(spot => spot.day === day);
+      const values = planner.daily[planner.duration][day] || {};
+      return {
+        label: getDayLabel(day), title, transit, spots,
+        empty: planner.edits[planKey()] ? '自由安排' : DAY_META[day].emptyState?.title || '自由安排',
+        details: DAY_FIELDS.filter(({ key }) => values[key]?.trim()).map(({ key, label }) => ({ label, value: values[key] })),
+        warnings: spots.map(getClosureWarning).filter(Boolean),
+      };
+    }),
+  };
+}
+
+function initTravelDialog(dialog) {
+  dialog.querySelector('[data-close-dialog]').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog) dialog.close();
+  });
+}
+
+function initPlanSharing() {
+  const dialog = document.getElementById('share-plan-modal');
+  initTravelDialog(dialog);
+  initTravelDialog(document.getElementById('clipboard-modal'));
+  const canvas = document.getElementById('plan-poster');
+  const status = document.getElementById('share-plan-status');
+  const feedback = message => { status.textContent = message; };
+  initDiyWorkbench(dialog, () => {
+    status.textContent = '';
+    drawItineraryPoster(canvas, collectItinerary());
+  });
+  document.getElementById('btn-download-poster').addEventListener('click', () => {
+    canvas.toBlob(blob => {
+      if (!blob) {
+        feedback('海报生成失败，请关闭预览后重试。');
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `我的${planner.duration}天台湾自由行.png`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      feedback('已准备 1080 × 1440 高清海报。');
+    }, 'image/png');
+  });
+  document.getElementById('btn-copy-plan-link').addEventListener('click', () => {
+    const url = new URL(location.href);
+    url.search = '';
+    url.hash = encodePlanHash(readShareState());
+    copyTextToClipboard(url.href, '专属行程链接已复制。', feedback);
+  });
+  document.getElementById('btn-copy-plan-text').addEventListener('click', () => {
+    copyTextToClipboard(formatItineraryText(collectItinerary()), '纯文本行程单已复制。', feedback);
+  });
+}
+
 window.addEventListener('DOMContentLoaded', async () => {
   try {
     const response = await fetch('./spots.json');
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    ({ trip, DAY_META, SPOTS } = await response.json());
-    if (!trip?.title || !DAY_META || !Array.isArray(SPOTS)) throw new Error('Invalid trip data');
+    ({ trip, DAY_META: sourceDayMeta, SPOTS, plans } = await response.json());
+    if (!trip?.title || !sourceDayMeta || !Array.isArray(SPOTS) || !plans?.[9]) throw new Error('Invalid trip data');
   } catch (err) {
     console.error('Could not load spots.json:', err);
     document.getElementById('map-status-sub').textContent = '行程加载失败，请刷新页面重试。';
@@ -967,19 +1212,42 @@ window.addEventListener('DOMContentLoaded', async () => {
     target.remove();
   }, true);
 
-  dayNumbers = Object.keys(DAY_META).map(Number);
+  pool = new Map(SPOTS.map(spot => [spot.id, spot]));
+  rebuildPlan();
+  const shareMessage = loadSharedPlan();
   document.title = trip.edition ? `${trip.title} · ${trip.edition}` : trip.title;
   document.getElementById('trip-title').textContent = trip.title;
   document.getElementById('trip-subtitle').textContent = trip.subtitle;
-  initDepartureDate();
+  initPlanSharing();
+  initTravelBoard();
   initSpotWorkbench();
   initMap();
-  renderDayPills();
-  renderAll();
-  updateCheckInProgress();
+  refreshPlan(false);
+  const hero = initOnboarding();
+  if (shareMessage.startsWith('已载入')) {
+    planner.onboardedV22 = true;
+    saveLocalData(PLAN_STORAGE_KEY, planner);
+  } else if (!planner.onboardedV22) {
+    hero.open();
+  }
+  window.addEventListener('hashchange', () => {
+    const message = loadSharedPlan();
+    if (!message) return;
+    if (message.startsWith('已载入')) {
+      planner.onboardedV22 = true;
+      saveLocalData(PLAN_STORAGE_KEY, planner);
+      hero.close();
+      const workbench = document.getElementById('share-plan-modal');
+      if (workbench.open) workbench.close();
+      currentDay = 'all';
+      refreshPlan();
+    }
+    showToast(message);
+  });
   initToolbox();
   initAnalytics();
   document.getElementById('beta-feedback').hidden = false;
+  if (shareMessage) showToast(shareMessage);
 
   // 搜索框
   const searchInput = document.getElementById('search-input');
@@ -1012,7 +1280,7 @@ window.addEventListener('DOMContentLoaded', async () => {
 
   // 重置视野
   document.getElementById('btn-reset-view').addEventListener('click', () => {
-    fitRoute(getFilteredSpots(), true);
+    fitRoute(getFilteredSpots().filter(spot => isMapSpot(spot) && getVisitStatus(spot.id) !== 'skipped'), true);
   });
 
   if (new URLSearchParams(window.location.search).get('admin') === '1') {

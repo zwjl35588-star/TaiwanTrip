@@ -1,0 +1,82 @@
+[
+  {
+    "id": "museum",
+    "author": "路线编辑部",
+    "date": "2026-12-14",
+    "spotName": "国立故宫博物院",
+    "tag": "学生省钱",
+    "content": "故宫北部院区第一展览馆通常周一休馆，少数周一会特别开放。出发前把官网开放日和票价分开核对；打算用 ISIC 的同学，带有效国际学生证原件，到现场按资格验票。",
+    "likes": 18,
+    "source": "https://www.npm.edu.tw/Articles.aspx?l=1&sno=02007004"
+  },
+  {
+    "id": "airport",
+    "author": "路线编辑部",
+    "date": "2026-12-14",
+    "spotName": "桃园国际机场",
+    "tag": "交通攻略",
+    "content": "抵达后先确认航厦的提款机位置，取少量新台币备用，并查看发卡行和提款机的额外费用。可到机场便利店或捷运服务处询问购买、加值悠游卡；票卡和充值金额分开准备。",
+    "likes": 15,
+    "source": "https://www.tymetro.com.tw/tymetro-new/tw/_pages/travel-guide/usage.html"
+  },
+  {
+    "id": "sunrise",
+    "author": "路线编辑部",
+    "date": "2026-12-14",
+    "spotName": "阿里山国家森林游乐区",
+    "tag": "交通攻略",
+    "content": "想搭祝山观日列车，先在阿里山林铁官方系统查放票与取票规则，旺日尽早安排。出发时间会随日出调整，前一天下午再确认实际班次，并为住宿点到阿里山站留足步行时间。",
+    "likes": 22,
+    "source": "https://afrts.forest.gov.tw/"
+  },
+  {
+    "id": "jiufen",
+    "author": "路线编辑部",
+    "date": "2026-12-14",
+    "spotName": "九份老街",
+    "tag": "避雷提醒",
+    "content": "九份看完灯笼别把行程压到末班车。下车先保存回程站位，并查 965、1062 或经瑞芳转台铁的末班时间。若考虑拼车，先谈清是全车价还是人头价，并确认台北下车地点。",
+    "likes": 16,
+    "source": "https://www.ruifang.ntpc.gov.tw/home.jsp?id=e15df33d3d93728f"
+  },
+  {
+    "id": "hsr",
+    "author": "路线编辑部",
+    "date": "2026-12-14",
+    "spotName": "台湾高铁",
+    "tag": "学生省钱",
+    "content": "高铁通常可订 29 天内车票（含乘车日），周五、周六及假期可能另有安排。看到开放车次就比较早鸟与一般票，早鸟限量且按车次发售；同行者先确认姓名与证件资料。",
+    "likes": 20,
+    "source": "https://www.thsrc.com.tw/ArticleContent/dea241a9-fe69-4e9d-b9a5-6caed6e486d6"
+  },
+  {
+    "id": "lake",
+    "author": "路线编辑部",
+    "date": "2026-12-14",
+    "spotName": "向山游客中心",
+    "tag": "实测推荐",
+    "content": "日月潭时间有限时，可从水社租车走向山段，沿水上车道到游客中心，顺看落羽松。落羽松是秋冬季景观，转色看当年天气。水社坝木栈路段需牵车，若再搭船要另外查末班。",
+    "likes": 13,
+    "source": "https://theme.sunmoonlake.gov.tw/ComeBikeDay/FullPage.aspx?a=324&l=1&r=82245297"
+  },
+  {
+    "id": "market",
+    "author": "路线编辑部",
+    "date": "2026-12-14",
+    "spotName": "八德兴仁花园夜市",
+    "tag": "避雷提醒",
+    "content": "兴仁花园夜市通常周二、五、六、日营业。落地前先核对日期，遇到休业日就直接进台北，把宁夏或饶河排进晚上。节假日或恶劣天气再确认公告，别按别的夜市营业日推算。",
+    "likes": 11,
+    "source": "https://travel.tycg.gov.tw/zh-cn/consume/detail/1993"
+  },
+  {
+    "id": "rain",
+    "author": "路线编辑部",
+    "date": "2026-12-14",
+    "spotName": "阿里山国家森林游乐区",
+    "tag": "避雷提醒",
+    "content": "雨季跑山线，随身带防风防雨外套、保暖层和防滑鞋，薄外套也别放在托运行李里。提前看山区预报、道路管制和园区开放公告；遇豪雨或雷击警示，就把步道换成市区方案。",
+    "likes": 14,
+    "source": "https://edu.cwa.gov.tw/PopularScience/kids/wt/wt_18.html"
+  }
+]

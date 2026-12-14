@@ -4,7 +4,7 @@
 
 ## 复制到另一条行程
 
-替换 `spots.json` 中的 `trip`、`DAY_META` 和 `SPOTS`。`trip` 包含页面标题、行程概况、默认底图和可选的工具箱。`DAY_META` 按天数记录标题、颜色和 `transport` 交通提示，返程等无景点安排可以使用 `emptyState`。景点的 `day` 对应 `DAY_META` 中的天数，`id` 须唯一。路线按 `SPOTS` 的顺序连接，地图根据景点坐标自动适配视野。
+在 `spots.json` 中维护 `trip`、`DAY_META`、`SPOTS` 和 `plans`。`SPOTS` 是共用景点库，`id` 须唯一。各方案的 `day`、`title` 和 `transit` 决定排期，`must` 和 `optional` 填景点 ID。需要交错排列必去与备选时，可用 `order` 指定该天的完整顺序。`DAY_META` 仍提供颜色、九天模板与返程提示。
 
 出发日期由访客选择，景点可用 `openDays` 声明常规营业星期，`0` 为周日，`6` 为周六。需要区分室内馆舍与户外园区时，可以用 `closureText` 补充提醒。出发日期、打卡和备注保存在该浏览器的本站存储中。
 
@@ -18,8 +18,14 @@ npx tailwindcss@3.4.17 -i styles.css -o assets/site.css --minify
 
 ## 发布
 
-GitHub Pages 可从 `main` 的根目录发布。Cloudflare Pages 直接上传时，将 `index.html`、`app.js`、`spots.json` 和 `assets/` 放到同一个干净目录并上传。将发布后的 HTTPS 首页链接贴入 Notion 的 `/embed` 区块。
+GitHub Pages 可从 `main` 的根目录发布。Cloudflare Pages 直接上传时，将 `index.html`、`app.js`、`plan-tools.js`、`travel-board.js`、`hero.js`、`diy.js`、`spots.json`、`board.json` 和 `assets/` 放到同一个干净目录并上传。将发布后的 HTTPS 首页链接贴入 Notion 的 `/embed` 区块。
 
 `?admin=1` 在页面上显示导出按钮。公开部署时，访客可以读取 `spots.json`，因此只应把允许公开的行程字段写入这个文件。原始 CSV 只保存在本机，并由 `.gitignore` 排除。
 
 需要启用 GoatCounter 时，将 `app.js` 顶部的 `GOATCOUNTER_CODE` 填为站点代码，例如 `my-site.goatcounter.com` 对应 `my-site`。留空时，页面不会请求统计脚本。
+
+公告板公开贴士来自 `board.json`。将 `app.js` 顶部的 `BOARD_FORM_URL` 填为外部投稿表单链接即可启用跳转。留空时，访客投稿和点赞保存在当前浏览器，投稿可复制文本后发给作者。
+
+分享链接将昵称、天数、日期、旅行方式、跳过、DIY 排期、私藏点和每日自填安排编码在 URL 片段中。打开链接会应用这份排期。景点个人备注、已打卡记录和工具箱清单留在原浏览器。旧版 V2.0 的链接仍可读取。DIY 排期按天数和旅行方式保存在本机。
+
+首屏默认使用 `assets/hero/` 的四张本地实景图和 CSS 运镜。需要启用视频时，可放入 `assets/hero-bg.mp4`。照片缩放、压缩并在界面裁切，各原图和许可见 `assets/hero/credits.json`。`assets/og-cover.jpg` 使用台北横幅照片合成，按其 CC BY-SA 3.0 许可发布。安装 Pillow 后可运行 `python3 scripts/make-og-cover.py` 重生成封面。
