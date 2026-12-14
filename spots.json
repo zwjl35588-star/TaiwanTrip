@@ -1,8 +1,8 @@
 {
   "trip": {
     "title": "台湾互动攻略地图",
-    "edition": "V2.2 自由定制公测版",
-    "subtitle": "V2.2 自由定制公测版",
+    "edition": "V2.3 免费动态数据增强版",
+    "subtitle": "V2.3 免费动态数据增强版",
     "routeName": "台湾西线",
     "defaultBasemap": "nlsc",
     "csvFilename": "台湾9天互动攻略_Notion导入版.csv",

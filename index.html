@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>台湾互动攻略地图 · V2.2 自由定制公测版</title>
-  <meta name="description" content="按天数和旅行方式定制台湾西线路线，DIY 排期并分享专属行程海报。" />
-  <meta property="og:title" content="台湾互动攻略地图 · V2.2 自由定制公测版" />
+  <title>台湾互动攻略地图 · V2.3 免费动态数据增强版</title>
+  <meta name="description" content="定制台湾西线路线、分享行程海报，查看沿线天气、实时汇率和行程当天的日出日落。" />
+  <meta property="og:title" content="台湾互动攻略地图 · V2.3 免费动态数据增强版" />
   <meta property="og:description" content="按旅行方式定制台湾西线路线，DIY 排期，生成你的专属计划单。" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://zwjl35588-star.github.io/TaiwanTrip/" />
@@ -14,7 +14,7 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="傍晚的台北101与城市天际线，台湾互动攻略地图封面" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="台湾互动攻略地图 · V2.2 自由定制公测版" />
+  <meta name="twitter:title" content="台湾互动攻略地图 · V2.3 免费动态数据增强版" />
   <meta name="twitter:description" content="按旅行方式定制台湾西线路线，DIY 排期，生成你的专属计划单。" />
   <meta name="twitter:image" content="https://zwjl35588-star.github.io/TaiwanTrip/assets/og-cover.jpg" />
   <link rel="stylesheet" href="./assets/leaflet/leaflet.css" />
@@ -27,6 +27,7 @@
   <script defer src="./travel-board.js"></script>
   <script defer src="./hero.js"></script>
   <script defer src="./diy.js"></script>
+  <script defer src="./live-data.js"></script>
   <script defer src="./app.js"></script>
 </head>
 <body class="min-h-screen flex flex-col lg:h-screen lg:overflow-hidden">
@@ -148,8 +149,11 @@
       <div id="spots-list" class="flex-1 overflow-y-auto custom-scroll p-3 space-y-3">
         <div id="spot-groups" class="space-y-3"></div>
         <aside id="beta-feedback" class="feedback-card" hidden>
-          <h2 class="text-xs font-semibold text-notionText">✨ V2.2 自由定制公测</h2>
+          <h2 class="text-xs font-semibold text-notionText">✨ V2.3 自由定制公测</h2>
           <p class="text-xs text-notionMuted leading-relaxed mt-1">想要实拍实景图、可编辑 Notion 模板，或日本、马来西亚同款路线？欢迎回到小红书评论区留言告诉我！</p>
+          <div class="feedback-actions">
+            <a id="xhs-feedback-link" class="feedback-link" target="_blank" rel="noopener noreferrer" hidden>📕 去小红书留言 / 催更新路线 →</a>
+          </div>
         </aside>
       </div>
     </section>
@@ -171,11 +175,35 @@
 
     <!-- 弹窗内容 -->
     <div class="p-4 sm:p-5 min-h-0 overflow-y-auto custom-scroll space-y-5">
+      <section aria-labelledby="taipei-clock-title" class="toolbox-section taipei-time">
+        <div class="live-section-heading">
+          <h3 id="taipei-clock-title" class="text-sm font-semibold">台北实时时间 <span>UTC+8</span></h3>
+          <time id="taipei-clock"></time>
+        </div>
+        <p class="text-[11px] text-notionMuted">台湾高铁通常开放 29 天内订位。阿里山林铁网订 06:00–24:00，隔日祝山线前一天 12:00 截止。时间均以台湾当地为准。</p>
+      </section>
+
       <section class="toolbox-section" aria-labelledby="currency-title">
-        <h3 id="currency-title" class="text-sm font-semibold">离线汇率换算</h3>
+        <div class="live-section-heading">
+          <h3 id="currency-title" class="text-sm font-semibold">实时汇率换算</h3>
+          <p id="currency-status" class="live-status" role="status"></p>
+        </div>
         <p class="text-[11px] text-notionMuted mt-1">任意输入一种币别的金额。参考汇率，以实时银行牌价为准。</p>
         <div id="currency-fields" class="currency-grid mt-2"></div>
-        <a href="https://rate.bot.com.tw/xrt/all/day?Lang=zh-CN" target="_blank" rel="noopener noreferrer" class="text-[11px] underline text-notionMuted">台湾银行参考牌价</a>
+        <div class="live-source-links">
+          <a href="https://rate.bot.com.tw/xrt/all/day?Lang=zh-CN" target="_blank" rel="noopener noreferrer">台湾银行参考牌价</a>
+          <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">Rates By Exchange Rate API</a>
+        </div>
+      </section>
+
+      <section class="toolbox-section" aria-labelledby="weather-title">
+        <div class="live-section-heading">
+          <h3 id="weather-title" class="text-sm font-semibold">台湾沿线 6 地天气</h3>
+          <p class="text-[11px] text-notionMuted">每 6 小时自动同步 · <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" class="underline">Open-Meteo</a></p>
+        </div>
+        <p id="weather-status" class="weather-status" role="status"></p>
+        <ul id="weather-cards" class="weather-grid" hidden></ul>
+        <p id="weather-tip" class="weather-tip" hidden></p>
       </section>
 
       <!-- 第三类入台证 Checklist -->

@@ -1,5 +1,7 @@
 const GOATCOUNTER_CODE = '';
 const BOARD_FORM_URL = '';
+const XHS_FEEDBACK_URL = 'https://www.xiaohongshu.com/user/profile/5f329e96000000000101d741';
+const XHS_ACCOUNT_ID = '';
 
 const PLAN_STORAGE_KEY = `tw_trip_workspace_v1:${new URL('.', window.location.href).pathname}`;
 const CHECKLIST_STORAGE_KEY = 'tw_student_checklist_v1';
@@ -106,6 +108,33 @@ function renderClosureWarning(spot) {
   if (!spot.openDays) return '';
   const warning = getClosureWarning(spot);
   return `<p class="closure-warning" data-closure-spot="${escapeHtml(spot.id)}" ${warning ? '' : 'hidden'}>${escapeHtml(warning)}</p>`;
+}
+
+function renderSolarHint(spot) {
+  if (!['spot-7', 'spot-11', 'spot-18'].includes(spot.id)) return '';
+  const scheduledDate = getTripDate(spot.day);
+  const date = scheduledDate || new Date(`${taipeiCalendar.format()}T00:00:00Z`);
+  const calendarDate = date.toISOString().slice(0, 10);
+  const sunrise = spot.id === 'spot-18';
+  // Zhushan's eastern ridge delays first sight of the Sun. A 5° horizon
+  // correction approximates the railway's published winter viewing times.
+  const zenith = sunrise ? 90.833 - 5 : 90.833;
+  const event = solarEventMinutes(date, spot.lat, spot.lng, sunrise, zenith);
+  if (event === null) return '';
+  const when = scheduledDate ? calendarDate.slice(5).replace('-', '/') : '今日参考';
+  let tip = '建议提前 40 分钟占位';
+  if (spot.id === 'spot-11') {
+    const twilight = solarEventMinutes(date, spot.lat, spot.lng, false, 96);
+    tip = `建议 ${formatSolarTime(event - 45)} 前登顶`;
+    if (twilight !== null) tip += `，暮光至约 ${formatSolarTime(twilight)}，可拍蓝调`;
+  }
+  if (sunrise) tip = '提前查询祝山线发车时间';
+  const time = formatSolarTime(event);
+  const basis = sunrise ? '台湾时间，含祝山东侧山脊近似修正。请以林铁公告为准。' : '台湾时间，按标准地平线估算，实景受地形和天气影响。';
+  return `<p class="solar-hint" title="${basis}">
+    <span aria-hidden="true">${sunrise ? '🌅' : '🌇'}</span>
+    <span>${when} ${sunrise ? '日出' : '日落'}约 <time datetime="${calendarDate}T${time}+08:00">${time}</time>，${tip}</span>
+  </p>`;
 }
 
 function getVisitStatus(spotId) {
@@ -490,6 +519,7 @@ function popupHtmlForSpot(spot) {
       ${renderClosureWarning(spot)}
       ${renderSpotBanner(spot, heading, true)}
       <div class="p-3 bg-white space-y-2">
+        ${renderSolarHint(spot)}
         <div class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-medium border ${getPolicyBadgeClass(spot.studentPolicy.status)}">
           ${escapeHtml(spot.studentPolicy.label)}
         </div>
@@ -646,6 +676,7 @@ function renderSpotCard(spot, previous) {
       ${renderSpotBanner(spot, heading)}
 
       <p class="spot-highlight">${escapeHtml(spot.reviews.pros[0] || spot.studentPolicy.label)}</p>
+      ${renderSolarHint(spot)}
       <div class="spot-quick-actions">
         <a href="${escapeHtml(getGoogleMapsUrl(spot))}" target="_blank" rel="noopener noreferrer" class="header-link" aria-label="在 Google Maps 打开">📍 地图</a>
         ${previous ? `<a href="${escapeHtml(transitUrl(previous, spot))}" target="_blank" rel="noopener noreferrer" class="header-link" data-prev-station>🗺️ 从上一站导航</a>` : ''}
@@ -892,16 +923,109 @@ function initCurrencyConverter() {
     </label>
   `).join('');
   const inputs = Array.from(fields.querySelectorAll('input'));
+  const referenceRates = Object.fromEntries(CURRENCIES.map(({ code, rate }) => [code, rate]));
+  let rates = referenceRates;
+  let source = null;
+
+  function recalculate() {
+    if (!source) return;
+    const base = source.valueAsNumber * rates[source.dataset.currency];
+    for (const input of inputs) {
+      if (input === source) continue;
+      const result = base / rates[input.dataset.currency];
+      input.value = Number.isFinite(result) && result >= 0 ? result.toFixed(2) : '';
+    }
+  }
+
   fields.addEventListener('input', event => {
-    const sourceIndex = inputs.indexOf(event.target);
-    if (sourceIndex < 0) return;
-    const base = event.target.valueAsNumber * CURRENCIES[sourceIndex].rate;
-    const isValid = Number.isFinite(base) && base >= 0;
-    inputs.forEach((input, index) => {
-      if (input === event.target) return;
-      input.value = isValid ? (base / CURRENCIES[index].rate).toFixed(2) : '';
-    });
+    if (!inputs.includes(event.target)) return;
+    source = event.target;
+    recalculate();
   });
+  return snapshot => {
+    rates = snapshot?.rates || referenceRates;
+    recalculate();
+  };
+}
+
+function initToolboxLiveData(modal) {
+  const setRates = initCurrencyConverter();
+  const updateFx = createFxResource(CURRENCIES.map(({ code }) => code));
+  const updateWeather = createWeatherResource();
+  const currencyStatus = document.getElementById('currency-status');
+  const weatherStatus = document.getElementById('weather-status');
+  const weatherCards = document.getElementById('weather-cards');
+  const weatherTip = document.getElementById('weather-tip');
+  const clock = document.getElementById('taipei-clock');
+  let clockTimer;
+
+  function renderRates(state, snapshot) {
+    currencyStatus.dataset.state = state;
+    const updated = snapshot ? `（更新：${snapshot.updatedDate}）` : '';
+    if (state === 'loading') {
+      currencyStatus.textContent = '同步最新汇率中…';
+    } else if (state === 'offline') {
+      currencyStatus.textContent = `离线参考汇率${updated}`;
+    } else {
+      const cadence = snapshot.source === 'exchange-rate-api' ? ' · 北京时间约 08:00 同步' : ' · 备用来源';
+      currencyStatus.textContent = `每日动态更新${cadence}${updated}`;
+    }
+    setRates(snapshot);
+  }
+
+  function renderWeather(state, snapshot) {
+    const days = weatherForToday(snapshot);
+    weatherStatus.dataset.state = state;
+    const heading = state === 'loading'
+      ? '同步沿线天气中…'
+      : state === 'offline' ? `离线暂无法刷新天气${days ? ' · 显示今日缓存' : ''}` : '今日预报';
+    weatherStatus.textContent = days ? `${heading} · ${days[0].date}` : heading;
+    weatherCards.hidden = !days;
+    weatherTip.hidden = !days;
+    weatherCards.innerHTML = days ? days.map(({ code, min, max, rain }, index) => {
+      const [icon, condition] = WMO_WEATHER.get(code) || ['🌡️', '天气待更新'];
+      return `<li class="weather-card">
+        <div class="weather-place"><strong>${WEATHER_LOCATIONS[index].name}</strong><span aria-hidden="true">${icon}</span></div>
+        <p class="weather-temperature">${min}–${max}°C</p>
+        <p class="weather-condition">${condition} · 降雨 ${rain}%</p>
+      </li>`;
+    }).join('') : '';
+    weatherTip.textContent = days ? `🧥 ${weatherAdvice(days)}` : '';
+  }
+
+  const updateClock = () => {
+    const now = new Date();
+    clock.dateTime = now.toISOString();
+    clock.textContent = taipeiClock.format(now);
+  };
+
+  modal.addEventListener('close', () => clearInterval(clockTimer));
+  return () => {
+    updateClock();
+    clearInterval(clockTimer);
+    clockTimer = setInterval(updateClock, 1000);
+    void updateFx(renderRates);
+    void updateWeather(renderWeather);
+  };
+}
+
+function initFeedback() {
+  const card = document.getElementById('beta-feedback');
+  const link = document.getElementById('xhs-feedback-link');
+  if (/^https:\/\//i.test(XHS_FEEDBACK_URL.trim())) {
+    link.href = XHS_FEEDBACK_URL.trim();
+    link.hidden = false;
+  }
+  const account = XHS_ACCOUNT_ID.trim();
+  if (account) {
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.className = 'header-link';
+    copy.textContent = '复制小红书号';
+    copy.addEventListener('click', () => copyTextToClipboard(account, '已复制小红书号'));
+    link.after(copy);
+  }
+  card.hidden = false;
 }
 
 function initChecklist(items) {
@@ -988,12 +1112,14 @@ function initToolbox() {
     `;
   }).join('');
   initChecklist(toolbox.checklist);
-  initCurrencyConverter();
-
   const modal = document.getElementById('toolbox-modal');
+  const openLiveData = initToolboxLiveData(modal);
   const open = document.getElementById('btn-toolbox');
   open.hidden = false;
-  open.addEventListener('click', () => modal.showModal());
+  open.addEventListener('click', () => {
+    modal.showModal();
+    openLiveData();
+  });
   document.getElementById('btn-close-toolbox').addEventListener('click', () => modal.close());
   modal.addEventListener('click', event => {
     if (event.target === modal) modal.close();
@@ -1246,7 +1372,10 @@ window.addEventListener('DOMContentLoaded', async () => {
   });
   initToolbox();
   initAnalytics();
-  document.getElementById('beta-feedback').hidden = false;
+  initFeedback();
+  navigator.serviceWorker?.register('./sw.js').catch(() => {
+    // The page and toolbox still work when offline site storage is unavailable.
+  });
   if (shareMessage) showToast(shareMessage);
 
   // 搜索框

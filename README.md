@@ -18,13 +18,19 @@ npx tailwindcss@3.4.17 -i styles.css -o assets/site.css --minify
 
 ## 发布
 
-GitHub Pages 可从 `main` 的根目录发布。Cloudflare Pages 直接上传时，将 `index.html`、`app.js`、`plan-tools.js`、`travel-board.js`、`hero.js`、`diy.js`、`spots.json`、`board.json` 和 `assets/` 放到同一个干净目录并上传。将发布后的 HTTPS 首页链接贴入 Notion 的 `/embed` 区块。
+GitHub Pages 可从 `main` 的根目录发布。Cloudflare Pages 直接上传时，将 `index.html`、`app.js`、`live-data.js`、`sw.js`、`plan-tools.js`、`travel-board.js`、`hero.js`、`diy.js`、`spots.json`、`board.json` 和 `assets/` 放到同一个干净目录并上传。将发布后的 HTTPS 首页链接贴入 Notion 的 `/embed` 区块。
 
 `?admin=1` 在页面上显示导出按钮。公开部署时，访客可以读取 `spots.json`，因此只应把允许公开的行程字段写入这个文件。原始 CSV 只保存在本机，并由 `.gitignore` 排除。
 
 需要启用 GoatCounter 时，将 `app.js` 顶部的 `GOATCOUNTER_CODE` 填为站点代码，例如 `my-site.goatcounter.com` 对应 `my-site`。留空时，页面不会请求统计脚本。
 
 公告板公开贴士来自 `board.json`。将 `app.js` 顶部的 `BOARD_FORM_URL` 填为外部投稿表单链接即可启用跳转。留空时，访客投稿和点赞保存在当前浏览器，投稿可复制文本后发给作者。
+
+小红书反馈入口由 `app.js` 顶部的 `XHS_FEEDBACK_URL` 设置。发布新笔记后可将主页链接换为笔记的 HTTPS 链接。填写 `XHS_ACCOUNT_ID` 后，卡片会显示复制账号的按钮。
+
+V2.3 的工具箱在打开时检查汇率和天气。汇率使用 ExchangeRate-API 的更新时间戳，备用数据缓存 24 小时。Open-Meteo 沿线天气缓存 6 小时，其[免费接口](https://open-meteo.com/en/pricing)适用于非商业调用。日照时刻用 NOAA 算法估算，阿里山按[林铁公布的祝山冬季观日时刻](https://afrch.forest.gov.tw/0000300)加入约 5° 的地形修正。实景随地形和天气变化。
+
+在 HTTPS 或 localhost 成功访问一次后，`sw.js` 缓存公开页面、行程和首屏图片，供同一浏览器离线重开。离线仍可查看路线和天文时刻，外部底图瓦片和实时数据按各自状态降级。更新离线资源时同步更新 `sw.js` 的缓存版本。
 
 分享链接将昵称、天数、日期、旅行方式、跳过、DIY 排期、私藏点和每日自填安排编码在 URL 片段中。打开链接会应用这份排期。景点个人备注、已打卡记录和工具箱清单留在原浏览器。旧版 V2.0 的链接仍可读取。DIY 排期按天数和旅行方式保存在本机。
 
