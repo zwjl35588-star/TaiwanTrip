@@ -1,37 +1,38 @@
 {
   "trip": {
-    "title": "台湾9天跨年互动攻略地图",
-    "subtitle": "2026/12/29 – 2027/01/06 · 海外留学生专版",
+    "title": "台湾9天互动攻略地图",
+    "edition": "通用公测版（V1.5）",
+    "subtitle": "9天经典西线 · 海外留学生公测版 V1.5",
     "routeName": "台湾西线",
     "defaultBasemap": "nlsc",
-    "csvFilename": "台湾9天跨年攻略_Notion导入版.csv",
+    "csvFilename": "台湾9天互动攻略_Notion导入版.csv",
     "toolbox": {
       "title": "海外留学生行前工具箱",
-      "checklistTitle": "第三类入台证 · 海外留学生材料清单",
+      "checklistTitle": "第三类入台证 · 海外留学生自查",
       "checklist": [
         {
           "id": "c1",
-          "text": "有效期 6 个月以上的护照原件与扫描件"
+          "text": "有效护照及资料页扫描件，核对领区要求的剩余效期"
         },
         {
           "id": "c2",
-          "text": "有效海外学生签证 / 居留证（BRP / F1 / 学生签页等）"
+          "text": "有效学生签证、居留证或再入境许可，按所在国与领区要求准备"
         },
         {
           "id": "c3",
-          "text": "学校开具的英文在学证明（Enrollment Letter，建议3个月内）"
+          "text": "学校近期出具的在读证明及学生证，核对语言与开立日期要求"
         },
         {
           "id": "c4",
-          "text": "近 6 个月 2 寸白底彩色证件照电子版（符合入台证规格）"
+          "text": "符合移民署规格的 2 寸白底彩色证件照电子档"
         },
         {
-          "id": "c5",
-          "text": "国际学生证 ISIC（强烈建议办电子/实体卡，故宫等场馆可省一半门票）"
+          "id": "c7",
+          "text": "核对领区是否要求财力证明，或是否可凭留学生身份提交免附说明"
         },
         {
           "id": "c6",
-          "text": "彩色打印纸质版入台证 + 往返机票与首晚住宿确认单"
+          "text": "核对返程机票及住宿资料要求，获批后下载并妥善保存入台证"
         }
       ],
       "links": [
@@ -39,7 +40,7 @@
           "url": "https://www.thsrc.com.tw/",
           "emoji": "🚄",
           "label": "台湾高铁早鸟订票 (THSR)",
-          "detail": "出发前29天抢早鸟65折"
+          "detail": "查看 29 天订位及早鸟适用车次"
         },
         {
           "url": "https://www.railway.gov.tw/",
@@ -65,71 +66,73 @@
           "label": "台湾中央气象署 (CWA)",
           "detail": "实时查台北降雨概率与阿里山清晨日出气温"
         }
-      ]
+      ],
+      "checklistNote": "供旅居海外的中国大陆学生赴台观光时自查，材料及适用资格以本人领区公告为准。",
+      "checklistSource": "https://www.immigration.gov.tw/5382/5385/7244/7250/7257/7266/146295"
     }
   },
   "DAY_META": {
     "1": {
       "label": "Day 1",
-      "date": "12/29 周二",
       "title": "抵达桃园 · 台北初体验与地道夜市",
-      "color": "#E05A47"
+      "color": "#E05A47",
+      "transport": "桃园机场 → 台北可搭机场捷运。想先逛八德夜市，可补一段计程车并预留进城时间。"
     },
     "2": {
       "label": "Day 2",
-      "date": "12/30 周三",
       "title": "故宫深度游 + 淡水河畔落日",
-      "color": "#2E7D6F"
+      "color": "#2E7D6F",
+      "transport": "台北站 → 故宫可经捷运士林站换公车，下午搭淡水信义线往淡水。"
     },
     "3": {
       "label": "Day 3",
-      "date": "12/31 跨年",
-      "title": "十分九份山城 + 台北101跨年烟火",
-      "color": "#7C4DFF"
+      "title": "十分九份山城 · 台北101与信义夜景",
+      "color": "#7C4DFF",
+      "transport": "台北 → 瑞芳换平溪线到十分，再经瑞芳转公车到九份。傍晚回台北信义区。"
     },
     "4": {
       "label": "Day 4",
-      "date": "01/01 元旦",
-      "title": "台北文青慢游 -> 高铁南下台中",
-      "color": "#D97706"
+      "title": "台北文创慢游 → 高铁南下台中",
+      "color": "#D97706",
+      "transport": "台北 → 台中高铁约 1 小时。一般可订 29 天内车票（含乘车日），早鸟名额有限。"
     },
     "5": {
       "label": "Day 5",
-      "date": "01/02 周六",
       "title": "日月潭环湖骑行与游船",
-      "color": "#0284C7"
+      "color": "#0284C7",
+      "transport": "台中高铁站 → 日月潭水社可搭台湾好行 6670 系列，湖区再转乘游船或环湖公车。"
     },
     "6": {
       "label": "Day 6",
-      "date": "01/03 周日",
-      "title": "穿越新中横 -> 入驻阿里山",
-      "color": "#15803D"
+      "title": "穿越新中横 → 入驻阿里山",
+      "color": "#15803D",
+      "transport": "日月潭 → 阿里山包车走新中横可先估 3.5–4 小时，出发前确认山区路况。搭客运可另查 6739 班次。"
     },
     "7": {
       "label": "Day 7",
-      "date": "01/04 周一",
-      "title": "阿里山日出 -> 嘉义老城与夜市",
-      "color": "#BE185D"
+      "title": "阿里山日出 → 嘉义老城与夜市",
+      "color": "#BE185D",
+      "transport": "阿里山 → 嘉义可搭台湾好行下山。早起看日出，入住后先确认祝山线发车。"
     },
     "8": {
       "label": "Day 8",
-      "date": "01/05 周二",
       "title": "台南快闪 -> 台北迪化街与饶河收官",
-      "color": "#4F46E5"
+      "color": "#4F46E5",
+      "transport": "嘉义 → 台南可搭台铁或高铁。若搭高铁，记得预留台南高铁站往返市区的转乘时间。"
     },
     "9": {
       "label": "Day 9",
-      "date": "01/06 周三",
-      "title": "台式早餐 -> 桃园机场返程",
+      "title": "台式早餐 → 桃园机场返程",
       "color": "#475569",
       "emptyState": {
         "emoji": "🥐✈️",
         "label": "返程",
-        "title": "Day 9（1月6日 周三）：台式早餐 -> 返程",
+        "title": "台式早餐后前往机场",
         "description": "上午在酒店附近找一家本地早餐店吃蛋饼、萝卜糕、饭团配冰豆浆，补买凤梨酥/太阳饼，随后从台北车站搭桃园机场捷运直达桃园国际机场返程。",
         "destinationId": "spot-1",
         "destinationLabel": "导航至桃园国际机场"
-      }
+      },
+      "transport": "台北车站 → 桃园机场搭机场捷运，按航班确认航厦并预留报到时间。"
     }
   },
   "SPOTS": [
@@ -159,24 +162,32 @@
         "pitfall": "晚间若航班延误错过末班捷运，需改搭国光客运1819路进市区。"
       },
       "coverGradient": "linear-gradient(135deg, #334155 0%, #64748B 100%)",
-      "emoji": "✈️"
+      "emoji": "✈️",
+      "image": "./assets/photos/spot-1.jpg",
+      "imageCredit": "图源：Wikimedia Commons",
+      "imageAttribution": {
+        "title": "Taoyuan International Airport.jpg",
+        "author": "毛貓大少爺",
+        "source": "https://commons.wikimedia.org/wiki/File:Taoyuan_International_Airport.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+      }
     },
     {
       "id": "spot-2",
       "day": 1,
       "order": 2,
-      "name": "八德兴仁花园夜市·唯莓主义",
+      "name": "八德兴仁花园夜市",
       "category": "夜市",
       "lat": 24.9305,
       "lng": 121.2835,
-      "placeId": "ChIJhxiHRNIYaDQRFG2a2zEPDZ0",
-      "address": "334 台湾桃園市八德區福興里長興路46號 A区A24摊",
-      "hours": "周二、五、六、日 17:00–00:00（12/29正好周二开市）",
+      "address": "334 台湾桃園市八德區長興路46號",
+      "hours": "周二、五、六、日 17:00–00:00",
       "ticket": "免费入场 · 小吃丰俭由人",
       "studentPolicy": {
         "status": "free",
-        "label": "💃 朋友清单：跳舞摊位待核实",
-        "detail": "店家曾推出“买10杯就跳一次”活动，出发前建议先查粉专或现场确认当日是否出摊"
+        "label": "🍢 桃园夜市 · 小吃和游乐",
+        "detail": "营业日可安排为抵达后的第一站，餐饮和游乐集中在同一个夜市。"
       },
       "rating": 4.3,
       "reviews": {
@@ -187,7 +198,22 @@
         "pitfall": "离机场捷运有距离，建议打车或包车顺路停靠，且需备现金。"
       },
       "coverGradient": "linear-gradient(135deg, #E11D48 0%, #FB7185 100%)",
-      "emoji": "🍓"
+      "emoji": "🍓",
+      "openDays": [
+        2,
+        5,
+        6,
+        0
+      ],
+      "image": "./assets/photos/spot-2.jpg",
+      "imageCredit": "图源：Wikimedia Commons",
+      "imageAttribution": {
+        "title": "2024興仁花園夜市.jpg",
+        "author": "Casiocasio",
+        "source": "https://commons.wikimedia.org/wiki/File:2024%E8%88%88%E4%BB%81%E8%8A%B1%E5%9C%92%E5%A4%9C%E5%B8%82.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      }
     },
     {
       "id": "spot-3",
@@ -215,7 +241,16 @@
         "pitfall": "周末与节假日人潮极密，热门小吃常需排队15-20分钟。"
       },
       "coverGradient": "linear-gradient(135deg, #EA580C 0%, #F59E0B 100%)",
-      "emoji": "🌆"
+      "emoji": "🌆",
+      "image": "./assets/photos/spot-3.jpg",
+      "imageCredit": "图源：Wikimedia Commons",
+      "imageAttribution": {
+        "title": "Ximending rainbow crossing 20260326 (IMG 8656).jpg",
+        "author": "Bigmorr",
+        "source": "https://commons.wikimedia.org/wiki/File:Ximending_rainbow_crossing_20260326_(IMG_8656).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
     },
     {
       "id": "spot-4",
@@ -243,7 +278,16 @@
         "pitfall": "街道较窄，19:00-21:00高峰期走路会比较挤，建议18:00前抵达。"
       },
       "coverGradient": "linear-gradient(135deg, #D97706 0%, #FBBF24 100%)",
-      "emoji": "🏮"
+      "emoji": "🏮",
+      "image": "./assets/photos/spot-4.jpg",
+      "imageCredit": "图源：Wikimedia Commons",
+      "imageAttribution": {
+        "title": "寧夏夜市 4.jpg",
+        "author": "Mx. Granger",
+        "source": "https://commons.wikimedia.org/wiki/File:%E5%AF%A7%E5%A4%8F%E5%A4%9C%E5%B8%82_4.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      }
     },
     {
       "id": "spot-5",
@@ -255,12 +299,12 @@
       "lng": 121.5485,
       "placeId": "ChIJfUpAzTqsQjQRwQl6ORhwbV0",
       "address": "111 台湾臺北市士林區至善路二段221號",
-      "hours": "周二至周日 09:00–17:00（⚠️ 周一休馆）",
+      "hours": "周二至周日 09:00–17:00（周一通常休馆，特别开馆看公告）",
       "ticket": "普通票 NT$350 / 国际学生证 NT$150",
       "studentPolicy": {
         "status": "isic",
         "label": "✅ 认国际学生证 ISIC",
-        "detail": "普通票NT$350，持有效国际学生证(ISIC)享优惠票NT$150，注意周一休馆"
+        "detail": "普通票与学生优惠请查官方票务说明。持学生证件购票时，请携带原件备查。"
       },
       "rating": 4.7,
       "reviews": {
@@ -271,7 +315,26 @@
         "pitfall": "10:30后旅行团扎堆，强烈建议9:00开馆即进场先直奔3楼热门展厅。"
       },
       "coverGradient": "linear-gradient(135deg, #0F766E 0%, #14B8A6 100%)",
-      "emoji": "🏛️"
+      "emoji": "🏛️",
+      "openDays": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        0
+      ],
+      "closureText": "国立故宫博物院通常休馆，建议调换行程，并留意特别开馆公告。",
+      "image": "./assets/photos/spot-5.jpg",
+      "imageCredit": "图源：Wikimedia Commons",
+      "imageAttribution": {
+        "title": "National Palace Museum, Taipei.jpg",
+        "author": "Jason Zhang",
+        "source": "https://commons.wikimedia.org/wiki/File:National_Palace_Museum,_Taipei.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      },
+      "imageFocusY": 35
     },
     {
       "id": "spot-6",
@@ -299,7 +362,16 @@
         "pitfall": "老街主干道商业化略高，往山上走一点去老店吃文化阿给更地道。"
       },
       "coverGradient": "linear-gradient(135deg, #0284C7 0%, #38BDF8 100%)",
-      "emoji": "🌅"
+      "emoji": "🌅",
+      "image": "./assets/photos/spot-6.jpg",
+      "imageCredit": "图源：Wikimedia Commons",
+      "imageAttribution": {
+        "title": "Tamsui 淡水老街 - panoramio (45).jpg",
+        "author": "susan curry",
+        "source": "https://commons.wikimedia.org/wiki/File:Tamsui_%E6%B7%A1%E6%B0%B4%E8%80%81%E8%A1%97_-_panoramio_(45).jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+      }
     },
     {
       "id": "spot-7",
@@ -311,7 +383,7 @@
       "lng": 121.4106,
       "placeId": "ChIJRSgaykmlQjQRhZDdIAi5eu0",
       "address": "251 台湾新北市淡水區沙崙里觀海路199號",
-      "hours": "全天开放（推荐 16:30–18:00 看日落）",
+      "hours": "全天开放（日落时间随季节变化）",
       "ticket": "免费入园（淡水老街搭渡轮约 NT$60）",
       "studentPolicy": {
         "status": "free",
@@ -324,10 +396,19 @@
           "情人桥与长木栈道配淡水河口夕阳非常出片",
           "傍晚灯光亮起后海风习习，很适合放空聊天"
         ],
-        "pitfall": "12月底海风偏冷且风大，务必带防风外套，阴雨天可能看不到完整落日。"
+        "pitfall": "河岸风大，冷天可带防风外套，阴雨天可改逛淡水老街。"
       },
       "coverGradient": "linear-gradient(135deg, #2563EB 0%, #F97316 100%)",
-      "emoji": "⛵"
+      "emoji": "⛵",
+      "image": "./assets/photos/spot-7.jpg",
+      "imageCredit": "图源：Wikimedia Commons",
+      "imageAttribution": {
+        "title": "Tamsui Fisherman's Wharf 2012.jpg",
+        "author": "MiNe",
+        "source": "https://commons.wikimedia.org/wiki/File:Tamsui_Fisherman%27s_Wharf_2012.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+      }
     },
     {
       "id": "spot-8",
@@ -343,19 +424,28 @@
       "ticket": "免费入街（放天灯约 NT$200–250/个）",
       "studentPolicy": {
         "status": "free",
-        "label": "🏮 跨年仪式感：铁道放天灯",
-        "detail": "多人拼一个四色天灯人均仅几十台币，店家会全程帮忙用手机拍连拍和视频"
+        "label": "🏮 平溪线体验 · 放天灯",
+        "detail": "可多人合购一个天灯，体验前先确认店家营业和现场管理安排。"
       },
       "rating": 4.3,
       "reviews": {
         "pros": [
-          "火车直接从老街民宅中间缓缓驶过，非常有台湾电影画面感",
-          "年底写下新年愿望放飞天灯仪式感拉满"
+          "平溪线铁道与老街紧邻，可散步感受山城风貌",
+          "可走访天灯店与铁路周边小吃摊"
         ],
         "pitfall": "平溪线火车班次约1小时一班，务必提前看准时刻表或选择包车。"
       },
       "coverGradient": "linear-gradient(135deg, #B45309 0%, #F59E0B 100%)",
-      "emoji": "🪁"
+      "emoji": "🪁",
+      "image": "./assets/photos/spot-8.jpg",
+      "imageCredit": "图源：Wikimedia Commons",
+      "imageAttribution": {
+        "title": "TR DR1000 passing Shifen Old Street (54748037698).jpg",
+        "author": "lumoplank",
+        "source": "https://commons.wikimedia.org/wiki/File:TR_DR1000_passing_Shifen_Old_Street_(54748037698).jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      }
     },
     {
       "id": "spot-9",
@@ -371,8 +461,8 @@
       "ticket": "免费游览（茶楼泡茶约 NT$300/人）",
       "studentPolicy": {
         "status": "free",
-        "label": "🍵 山城茶楼 · 跨年夜早撤",
-        "detail": "12/31 建议 16:00 前启程回台北，避开跨年夜进城大堵车与信义区交管"
+        "label": "🍵 山城茶楼 · 黄昏看灯笼",
+        "detail": "可先逛山城小巷，再到茶楼看海。假日傍晚返程请给公车排队多留些时间。"
       },
       "rating": 4.3,
       "reviews": {
@@ -383,42 +473,61 @@
         "pitfall": "九份冬季极易下雨起雾，石阶湿滑需穿防滑鞋，且部分小巷人挤人。"
       },
       "coverGradient": "linear-gradient(135deg, #991B1B 0%, #DC2626 100%)",
-      "emoji": "🫖"
+      "emoji": "🫖",
+      "image": "./assets/photos/spot-9.jpg",
+      "imageCredit": "图源：Wikimedia Commons",
+      "imageAttribution": {
+        "title": "A-mei Tea House.jpg",
+        "author": "lumoplank",
+        "source": "https://commons.wikimedia.org/wiki/File:A-mei_Tea_House.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      }
     },
     {
       "id": "spot-10",
       "day": 3,
       "order": 3,
       "name": "台北101",
-      "category": "跨年",
+      "category": "必去",
       "lat": 25.0339,
       "lng": 121.5645,
       "placeId": "ChIJH56c2rarQjQRphD9gvC8BhI",
       "address": "110 台湾臺北市信義區西村里信義路五段7號",
-      "hours": "商场 11:00–21:30 · 跨年烟火 00:00 准时绽放",
-      "ticket": "广场看烟火免费 / 观景台约 NT$600",
+      "hours": "商场常规 11:00–21:30，观景台时段以官网为准",
+      "ticket": "商场免费参观，观景台另购门票",
       "studentPolicy": {
         "status": "online_deal",
         "label": "🎫 观景台建议线上购票",
-        "detail": "跨年烟火广场免费观看；若登观景台，Klook/官网提前购票比现场更省时，学生票通常需核验本地在学证明"
+        "detail": "观景台可提前在官网查询票价与时段。部分学生票需核验在学证件。"
       },
       "rating": 4.6,
       "reviews": {
         "pros": [
-          "跨年夜万人倒数与摩天大楼360度烟火秀震撼度满分",
-          "跨年夜台北捷运通常连续42小时不收班，散场有保障"
+          "观景台可远眺台北盆地，晴天适合安排黄昏时段",
+          "信义商圈步行便利，可顺路逛百货或去四四南村"
         ],
-        "pitfall": "12/31 晚间周边全面交管，散场捷运站需排队，建议先吃宵夜错峰搭车。"
+        "pitfall": "遇大型活动时，信义区可能有交通管制，出发前确认捷运和步行路线。"
       },
       "coverGradient": "linear-gradient(135deg, #4338CA 0%, #7C3AED 100%)",
-      "emoji": "🎆"
+      "emoji": "🏙️",
+      "image": "./assets/photos/spot-10.jpg",
+      "imageCredit": "图源：Wikimedia Commons",
+      "imageAttribution": {
+        "title": "Taipei Taiwan Taipei-101-Tower-01.jpg",
+        "author": "© CEphoto, Uwe Aranas",
+        "source": "https://commons.wikimedia.org/wiki/File:Taipei_Taiwan_Taipei-101-Tower-01.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+      },
+      "imageFocusY": 36
     },
     {
       "id": "spot-11",
       "day": 3,
       "order": 4,
       "name": "象山亲山步道",
-      "category": "跨年",
+      "category": "步道",
       "lat": 25.0273,
       "lng": 121.5706,
       "placeId": "ChIJb3PRhjmrQjQRiLeP3czECDo",
@@ -427,8 +536,8 @@
       "ticket": "免费登山",
       "studentPolicy": {
         "status": "free",
-        "label": "📸 俯瞰101烟火经典机位",
-        "detail": "摄影党首选，但跨年当天六巨石机位极抢手，通常下午就需上山占座"
+        "label": "📸 俯瞰台北101的城市步道",
+        "detail": "拍日落可提前上山，六巨石附近空间有限，假日多预留时间。"
       },
       "rating": 4.6,
       "reviews": {
@@ -436,17 +545,26 @@
           "仅需爬约20-30分钟石阶就能俯瞰整个台北盆地与101全景",
           "日落蓝调时刻到华灯初上景色绝美"
         ],
-        "pitfall": "石阶较陡、跨年夜山上风大寒冷，务必带防风羽绒服、水与手电筒。"
+        "pitfall": "石阶较陡，雨后易滑。若看夜景，建议带水和照明，留意下山时间。"
       },
       "coverGradient": "linear-gradient(135deg, #1E3A8A 0%, #3B82F6 100%)",
-      "emoji": "⛰️"
+      "emoji": "⛰️",
+      "image": "./assets/photos/spot-11.jpg",
+      "imageCredit": "图源：Wikimedia Commons",
+      "imageAttribution": {
+        "title": "2017-07-16 View of Taipei 101, taken from Elephant Mountain.jpg",
+        "author": "Felix Filnkoessl",
+        "source": "https://commons.wikimedia.org/wiki/File:2017-07-16_View_of_Taipei_101,_taken_from_Elephant_Mountain.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+      }
     },
     {
       "id": "spot-12",
       "day": 3,
       "order": 5,
       "name": "四四南村",
-      "category": "跨年",
+      "category": "文化",
       "lat": 25.0315,
       "lng": 121.5619,
       "placeId": "ChIJKbvNcgurQjQRipN6qlqqDdY",
@@ -455,8 +573,8 @@
       "ticket": "免费入园",
       "studentPolicy": {
         "status": "free",
-        "label": "🌿 免爬山跨年烟火草坪",
-        "detail": "不想爬象山的最佳平替！紧邻台北101，坐在草坡上抬头就能看完整烟火"
+        "label": "🌿 眷村草坪 · 平地看台北101",
+        "detail": "紧邻台北101，可坐在草坡休息，也可散步看保留下来的眷村建筑。"
       },
       "rating": 4.3,
       "reviews": {
@@ -464,10 +582,29 @@
           "复古低矮眷村红砖屋与摩天101同框，对比感极强",
           "周边有好丘贝果与独立文创市集，白天晚上都好逛"
         ],
-        "pitfall": "跨年夜草坪视野好，但也建议提前1-2小时到场找顺风向位置（避开烟雾）。"
+        "pitfall": "各馆与市集时段不同，如想进馆或逛市集，出发前先查公告。"
       },
       "coverGradient": "linear-gradient(135deg, #059669 0%, #34D399 100%)",
-      "emoji": "🏡"
+      "emoji": "🏡",
+      "openDays": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        0
+      ],
+      "closureText": "四四南村的室内展馆通常休馆，户外园区仍可参观。",
+      "image": "./assets/photos/spot-12.jpg",
+      "imageCredit": "图源：Wikimedia Commons",
+      "imageAttribution": {
+        "title": "四四南村.jpg",
+        "author": "Men1399",
+        "source": "https://commons.wikimedia.org/wiki/File:%E5%9B%9B%E5%9B%9B%E5%8D%97%E6%9D%91.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+      },
+      "imageFocusY": 63
     },
     {
       "id": "spot-13",
@@ -483,8 +620,8 @@
       "ticket": "园区免费（特展另行购票）",
       "studentPolicy": {
         "status": "free",
-        "label": "🎨 免费逛园 · 元旦手作市集",
-        "detail": "跨年熬夜睡到自然醒后来这里晒太阳喝咖啡最舒服，离高铁台北站仅1站捷运"
+        "label": "🎨 免费逛园 · 文创展览与市集",
+        "detail": "可逛红砖老厂房、展览和咖啡店，搭捷运一站即可到台北车站。"
       },
       "rating": 4.5,
       "reviews": {
@@ -492,10 +629,19 @@
           "百年老酒厂红砖建筑配藤蔓，拍照氛围感极佳",
           "经常有独立设计市集、快闪店与高质量艺术特展"
         ],
-        "pitfall": "部分热门IP特展现场排队较长，元旦下午咖啡厅座位较紧俏。"
+        "pitfall": "热门特展假日可能排队，可先查展期及预约时段。"
       },
       "coverGradient": "linear-gradient(135deg, #B45309 0%, #D97706 100%)",
-      "emoji": "🧱"
+      "emoji": "🧱",
+      "image": "./assets/photos/spot-13.jpg",
+      "imageCredit": "图源：Wikimedia Commons",
+      "imageAttribution": {
+        "title": "華山創意園區 Huashan Cultural and Creative Park - panoramio.jpg",
+        "author": "lienyuan lee",
+        "source": "https://commons.wikimedia.org/wiki/File:%E8%8F%AF%E5%B1%B1%E5%89%B5%E6%84%8F%E5%9C%92%E5%8D%80_Huashan_Cultural_and_Creative_Park_-_panoramio.jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+      }
     },
     {
       "id": "spot-14",
@@ -523,7 +669,16 @@
         "pitfall": "范围大容易迷路，热门明伦蛋饼和官芝霖大肠包小肠常需排队。"
       },
       "coverGradient": "linear-gradient(135deg, #C2410C 0%, #FB923C 100%)",
-      "emoji": "🌭"
+      "emoji": "🌭",
+      "image": "./assets/photos/spot-14.jpg",
+      "imageCredit": "图源：Wikimedia Commons",
+      "imageAttribution": {
+        "title": "逢甲商圈文華路夜市一景.jpg",
+        "author": "Fcuk1203",
+        "source": "https://commons.wikimedia.org/wiki/File:%E9%80%A2%E7%94%B2%E5%95%86%E5%9C%88%E6%96%87%E8%8F%AF%E8%B7%AF%E5%A4%9C%E5%B8%82%E4%B8%80%E6%99%AF.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+      }
     },
     {
       "id": "spot-15",
@@ -551,7 +706,17 @@
         "pitfall": "码头边拉客船票价格不一，提前线上买好电子船票最省心。"
       },
       "coverGradient": "linear-gradient(135deg, #0369A1 0%, #0EA5E9 100%)",
-      "emoji": "🛶"
+      "emoji": "🛶",
+      "image": "./assets/photos/spot-15.jpg",
+      "imageCredit": "图源：Wikimedia Commons",
+      "imageAttribution": {
+        "title": "日月潭水社碼頭 View of Shuishe Pier from Sun Moon Lake 20151213.jpg",
+        "author": "LowensteinYang",
+        "source": "https://commons.wikimedia.org/wiki/File:%E6%97%A5%E6%9C%88%E6%BD%AD%E6%B0%B4%E7%A4%BE%E7%A2%BC%E9%A0%AD_View_of_Shuishe_Pier_from_Sun_Moon_Lake_20151213.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      },
+      "imageFocusY": 58
     },
     {
       "id": "spot-16",
@@ -579,7 +744,16 @@
         "pitfall": "周末下午水上自行车道人车较多，建议上午骑行光线更通透。"
       },
       "coverGradient": "linear-gradient(135deg, #0284C7 0%, #06B6D4 100%)",
-      "emoji": "🏞️"
+      "emoji": "🏞️",
+      "image": "./assets/photos/spot-16.jpg",
+      "imageCredit": "图源：Wikimedia Commons",
+      "imageAttribution": {
+        "title": "Xiangshan Visitor Center 24509096650.jpg",
+        "author": "Wei-Te Wong",
+        "source": "https://commons.wikimedia.org/wiki/File:Xiangshan_Visitor_Center_24509096650.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+      }
     },
     {
       "id": "spot-17",
@@ -607,7 +781,16 @@
         "pitfall": "末班回水社的游船通常在17:00左右，注意别错过船班（错过只能搭环湖公车）。"
       },
       "coverGradient": "linear-gradient(135deg, #0D9488 0%, #2DD4BF 100%)",
-      "emoji": "🍡"
+      "emoji": "🍡",
+      "image": "./assets/photos/spot-17.jpg",
+      "imageCredit": "图源：Wikimedia Commons",
+      "imageAttribution": {
+        "title": "義勇街 Yiyong Street - panoramio.jpg",
+        "author": "lienyuan lee",
+        "source": "https://commons.wikimedia.org/wiki/File:%E7%BE%A9%E5%8B%87%E8%A1%97_Yiyong_Street_-_panoramio.jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+      }
     },
     {
       "id": "spot-18",
@@ -632,10 +815,19 @@
           "千年红桧巨木群栈道空气极纯净，云海、日出、森林小火车三绝",
           "下午先走姐妹潭与受镇宫，次日清晨追日出节奏最稳"
         ],
-        "pitfall": "1月清晨看日出气温可降至0–5℃，务必带羽绒服、帽子与暖宝宝；园区住宿极抢手需提前订。"
+        "pitfall": "山上清晨气温低，建议分层穿衣。园区住宿及祝山线车票可提前安排。"
       },
       "coverGradient": "linear-gradient(135deg, #166534 0%, #22C55E 100%)",
-      "emoji": "🌲"
+      "emoji": "🌲",
+      "image": "./assets/photos/spot-18.jpg",
+      "imageCredit": "图源：Wikimedia Commons",
+      "imageAttribution": {
+        "title": "Alishan National Forest Recreation Area main entrance 20170317.jpg",
+        "author": "徐芳蘭",
+        "source": "https://commons.wikimedia.org/wiki/File:Alishan_National_Forest_Recreation_Area_main_entrance_20170317.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+      }
     },
     {
       "id": "spot-19",
@@ -663,7 +855,16 @@
         "pitfall": "18:00 商店准时打烊，下山后建议下午3-4点前抵达。"
       },
       "coverGradient": "linear-gradient(135deg, #92400E 0%, #D97706 100%)",
-      "emoji": "⛩️"
+      "emoji": "⛩️",
+      "image": "./assets/photos/spot-19.jpg",
+      "imageCredit": "图源：Wikimedia Commons",
+      "imageAttribution": {
+        "title": "檜意森活村--張利聰jpg.jpg",
+        "author": "Cpc3711",
+        "source": "https://commons.wikimedia.org/wiki/File:%E6%AA%9C%E6%84%8F%E6%A3%AE%E6%B4%BB%E6%9D%91--%E5%BC%B5%E5%88%A9%E8%81%B0jpg.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
     },
     {
       "id": "spot-20",
@@ -679,7 +880,7 @@
       "ticket": "免费入场 · 物价超亲民",
       "studentPolicy": {
         "status": "free",
-        "label": "🍚 本地人私藏 · 零观光套路",
+        "label": "🍚 嘉义老城 · 夜市小吃",
         "detail": "必吃火鸡肉饭、林聪明沙锅鱼头、御香屋葡萄柚绿茶、阿娥豆浆豆花"
       },
       "rating": 4.4,
@@ -691,7 +892,16 @@
         "pitfall": "林聪明沙锅鱼头与御香屋排队极长，建议一到先抽号再去逛别摊。"
       },
       "coverGradient": "linear-gradient(135deg, #BE185D 0%, #F43F5E 100%)",
-      "emoji": "🍲"
+      "emoji": "🍲",
+      "image": "./assets/photos/spot-20.jpg",
+      "imageCredit": "图源：Wikimedia Commons",
+      "imageAttribution": {
+        "title": "嘉義文化路夜市.jpg",
+        "author": "Pbdragonwang",
+        "source": "https://commons.wikimedia.org/wiki/File:%E5%98%89%E7%BE%A9%E6%96%87%E5%8C%96%E8%B7%AF%E5%A4%9C%E5%B8%82.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+      }
     },
     {
       "id": "spot-21",
@@ -719,7 +929,16 @@
         "pitfall": "若体力偏累可直接从嘉义搭高铁返台北，不必硬赶台南。"
       },
       "coverGradient": "linear-gradient(135deg, #7E22CE 0%, #A855F7 100%)",
-      "emoji": "🏮"
+      "emoji": "🏮",
+      "image": "./assets/photos/spot-21.jpg",
+      "imageCredit": "图源：Wikimedia Commons",
+      "imageAttribution": {
+        "title": "神農街 Shennong Street Tainan City02.jpg",
+        "author": "Tze Chiang Hao",
+        "source": "https://commons.wikimedia.org/wiki/File:%E7%A5%9E%E8%BE%B2%E8%A1%97_Shennong_Street_Tainan_City02.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
     },
     {
       "id": "spot-22",
@@ -736,7 +955,7 @@
       "studentPolicy": {
         "status": "free",
         "label": "🎁 伴手礼采购 + 河畔微醺",
-        "detail": "1月初临近春节年货气氛渐浓，买高山茶、果干、牛轧糖最地道，傍晚步行去河边吹风"
+        "detail": "可在迪化街买高山茶、果干和糕点，傍晚步行到大稻埕码头看河景。"
       },
       "rating": 4.5,
       "reviews": {
@@ -747,7 +966,16 @@
         "pitfall": "货柜市集餐饮单价略高于传统夜市，适合点杯饮品看景聊天。"
       },
       "coverGradient": "linear-gradient(135deg, #4338CA 0%, #6366F1 100%)",
-      "emoji": "🍻"
+      "emoji": "🍻",
+      "image": "./assets/photos/spot-22.jpg",
+      "imageCredit": "图源：Wikimedia Commons",
+      "imageAttribution": {
+        "title": "Buildings along Dihua Street 07.23 (10).jpg",
+        "author": "Supanut Arunoprayote",
+        "source": "https://commons.wikimedia.org/wiki/File:Buildings_along_Dihua_Street_07.23_(10).jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+      }
     },
     {
       "id": "spot-23",
@@ -775,7 +1003,16 @@
         "pitfall": "胡椒饼摊位永远在排队，但出炉速度很快，通常等10分钟内能买到。"
       },
       "coverGradient": "linear-gradient(135deg, #DC2626 0%, #F97316 100%)",
-      "emoji": "🥟"
+      "emoji": "🥟",
+      "image": "./assets/photos/spot-23.jpg",
+      "imageCredit": "图源：Wikimedia Commons",
+      "imageAttribution": {
+        "title": "East Entrance of Raohe Street Night Market 20170530 night.jpg",
+        "author": "Ken Marshall",
+        "source": "https://commons.wikimedia.org/wiki/File:East_Entrance_of_Raohe_Street_Night_Market_20170530_night.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+      }
     }
   ]
 }

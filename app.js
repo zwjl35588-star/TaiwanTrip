@@ -1,7 +1,25 @@
+const GOATCOUNTER_CODE = '';
+
+const PLAN_STORAGE_KEY = `tw_trip_workspace_v1:${new URL('.', window.location.href).pathname}`;
+const CHECKLIST_STORAGE_KEY = 'tw_student_checklist_v1';
+const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+const VISIT_STATUSES = { planned: '想去', visited: '已打卡', skipped: '跳过' };
+// 台湾银行 2026-12-14 参考牌价。每单位外币约合的新台币，取买卖中间值。
+const CURRENCIES = [
+  { code: 'TWD', label: '新台币', rate: 1 },
+  { code: 'CNY', label: '人民币', rate: 4.94 },
+  { code: 'MYR', label: '马币', rate: 7.66 },
+  { code: 'GBP', label: '英镑', rate: 42.63 },
+  { code: 'USD', label: '美元', rate: 33.05 },
+  { code: 'AUD', label: '澳元', rate: 21.49 },
+];
+
 let trip;
 let DAY_META;
 let SPOTS;
 let dayNumbers;
+const planner = { departureDate: '', spots: {}, ...loadLocalData(PLAN_STORAGE_KEY) };
+const checklistState = loadLocalData(CHECKLIST_STORAGE_KEY);
 let currentDay = 'all';      // 'all' 或行程天数
 let quickFilter = 'all';     // 'all' | '必去' | '夜市' | 'student'
 let searchQuery = '';
@@ -11,10 +29,121 @@ let map;
 let markersLayer;
 let routesLayer;
 const markerMap = new Map();
+const unavailableSpotPhotos = new Set();
 const htmlEntities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, character => htmlEntities[character]);
+}
+
+function loadLocalData(key) {
+  try {
+    return JSON.parse(localStorage.getItem(key) || '{}') || {};
+  } catch {
+    return {};
+  }
+}
+
+function saveLocalData(key, data) {
+  try {
+    localStorage.setItem(key, JSON.stringify(data));
+  } catch (error) {
+    console.warn('localStorage unavailable:', error);
+  }
+}
+
+function initAnalytics() {
+  const code = GOATCOUNTER_CODE.trim();
+  if (!code) return;
+  const script = document.createElement('script');
+  script.async = true;
+  script.dataset.goatcounter = `https://${code}.goatcounter.com/count`;
+  script.src = 'https://gc.zgo.at/count.js';
+  document.head.append(script);
+}
+
+function getTripDate(day) {
+  if (!planner.departureDate) return null;
+  // 日期输入代表日历日期，用 UTC 运算避免浏览器时区或夏令时造成跨日。
+  const date = new Date(`${planner.departureDate}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return null;
+  date.setUTCDate(date.getUTCDate() + Number(day) - 1);
+  return date;
+}
+
+function formatTripDate(day) {
+  const date = getTripDate(day);
+  if (!date) return '';
+  const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const dayOfMonth = String(date.getUTCDate()).padStart(2, '0');
+  return `${month}/${dayOfMonth} ${WEEKDAYS[date.getUTCDay()]}`;
+}
+
+function getDayLabel(day) {
+  const date = formatTripDate(day);
+  return date ? `${DAY_META[day].label} · ${date}` : DAY_META[day].label;
+}
+
+function getClosureWarning(spot) {
+  const weekday = getTripDate(spot.day)?.getUTCDay();
+  if (weekday === undefined || !spot.openDays || spot.openDays.includes(weekday)) return '';
+  const closure = spot.closureText || `${spot.name}通常不营业，建议调换行程。`;
+  return `⚠️ 当天为${WEEKDAYS[weekday]}，${closure}`;
+}
+
+function renderClosureWarning(spot) {
+  if (!spot.openDays) return '';
+  const warning = getClosureWarning(spot);
+  return `<p class="closure-warning" data-closure-spot="${escapeHtml(spot.id)}" ${warning ? '' : 'hidden'}>${escapeHtml(warning)}</p>`;
+}
+
+function initDepartureDate() {
+  const picker = document.getElementById('departure-date');
+  const clear = document.getElementById('btn-clear-departure');
+  picker.value = planner.departureDate;
+  planner.departureDate = picker.value;
+  clear.hidden = !picker.value;
+
+  const updateDate = () => {
+    planner.departureDate = picker.value;
+    clear.hidden = !picker.value;
+    saveLocalData(PLAN_STORAGE_KEY, planner);
+    renderDayPills();
+    updateMapStatus(getFilteredSpots());
+    document.querySelectorAll('#spot-groups [data-day-heading]').forEach(heading => {
+      heading.textContent = getDayLabel(heading.dataset.dayHeading);
+    });
+    document.querySelectorAll('#spot-groups [data-closure-spot]').forEach(banner => {
+      const spot = SPOTS.find(item => item.id === banner.dataset.closureSpot);
+      const warning = getClosureWarning(spot);
+      banner.textContent = warning;
+      banner.hidden = !warning;
+    });
+    const popup = markerMap.get(activeSpotId)?.getPopup();
+    if (popup?.isOpen()) popup.update();
+  };
+  picker.addEventListener('change', updateDate);
+  clear.addEventListener('click', () => {
+    picker.value = '';
+    updateDate();
+    picker.focus();
+  });
+}
+
+function getVisitStatus(spotId) {
+  const status = planner.spots?.[spotId]?.status;
+  return Object.hasOwn(VISIT_STATUSES, status) ? status : 'planned';
+}
+
+function updateVisitPlan(spotId, changes) {
+  planner.spots ??= {};
+  planner.spots[spotId] = { ...planner.spots[spotId], ...changes };
+  saveLocalData(PLAN_STORAGE_KEY, planner);
+}
+
+function updateCheckInProgress() {
+  const visited = SPOTS.filter(spot => getVisitStatus(spot.id) === 'visited').length;
+  document.getElementById('check-in-progress').textContent = `已打卡 ${visited}/${SPOTS.length}`;
 }
 
 // 生成 Google Maps 零 API 费直达链接
@@ -202,6 +331,8 @@ function renderDayPills() {
   let html = `
     <button
       data-day="all"
+      type="button"
+      aria-pressed="${currentDay === 'all'}"
       class="day-pill shrink-0 px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer ${
         currentDay === 'all'
           ? 'bg-[#37352F] text-white shadow-sm'
@@ -215,10 +346,11 @@ function renderDayPills() {
   for (const d of dayNumbers) {
     const meta = DAY_META[d];
     const isActive = currentDay === d;
-    const emptyLabel = meta.emptyState?.label;
     html += `
       <button
         data-day="${d}"
+        type="button"
+        aria-pressed="${isActive}"
         class="day-pill shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition cursor-pointer ${
           isActive
             ? 'text-white shadow-sm'
@@ -227,9 +359,7 @@ function renderDayPills() {
         style="${isActive ? `background-color: ${escapeHtml(meta.color)}; border-color: ${escapeHtml(meta.color)};` : ''}"
       >
         <span class="w-2 h-2 rounded-full" style="background-color: ${isActive ? '#FFFFFF' : escapeHtml(meta.color)};"></span>
-        <span>${escapeHtml(meta.label)}</span>
-        <span class="text-[10px] opacity-75">${escapeHtml(meta.date.split(' ')[0])}</span>
-        ${emptyLabel ? `<span class="text-[10px] opacity-70">(${escapeHtml(emptyLabel)})</span>` : ''}
+        <span>${escapeHtml(getDayLabel(d))}</span>
       </button>
     `;
   }
@@ -295,67 +425,107 @@ function renderMap(spots, shouldFitBounds = false) {
 
     const icon = L.divIcon({
       className: 'custom-marker-wrap',
-      html: `<div class="marker-pin ${isActive ? 'active' : ''}" style="background-color: ${escapeHtml(color)}; color: #fff;">${escapeHtml(labelNum)}</div>`,
+      html: `<div class="marker-pin ${isActive ? 'active' : ''}" data-visit-status="${getVisitStatus(spot.id)}" style="background-color: ${escapeHtml(color)}; color: #fff;">${escapeHtml(labelNum)}</div>`,
       iconSize: [30, 30],
       iconAnchor: [15, 15],
       popupAnchor: [0, -16]
     });
 
-    const marker = L.marker([spot.lat, spot.lng], { icon });
+    const marker = L.marker([spot.lat, spot.lng], { icon, title: spot.name });
 
-    // 自定义清爽 Popup 卡片
-    const popupHtml = `
-      <div class="font-sans">
-        <div class="px-3.5 py-2.5 text-white flex items-center justify-between" style="background: ${escapeHtml(spot.coverGradient)};">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="text-lg">${escapeHtml(spot.emoji)}</span>
-            <div class="min-w-0">
-              <div class="text-[10px] font-medium opacity-90">${escapeHtml(DAY_META[spot.day].label)} · ${escapeHtml(spot.category)}</div>
-              <div class="text-xs font-bold truncate">${escapeHtml(spot.name)}</div>
-            </div>
-          </div>
-        </div>
-        <div class="p-3 bg-white space-y-2">
-          <div class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-medium border ${getPolicyBadgeClass(spot.studentPolicy.status)}">
-            ${escapeHtml(spot.studentPolicy.label)}
-          </div>
-          <div class="text-[11px] text-[#787774] leading-snug">
-            🕒 ${escapeHtml(spot.hours)}
-          </div>
-          <div class="flex items-center gap-1.5 pt-1">
-            <a
-              href="${escapeHtml(getGoogleMapsUrl(spot))}"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="flex-1 text-center py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-[#37352F] text-white hover:bg-[#22211D] transition no-underline"
-            >
-              📍 Google Maps
-            </a>
-            <button
-              type="button"
-              data-popup-details
-              class="py-1.5 px-2.5 rounded-lg text-[11px] font-medium bg-[#F7F7F5] text-[#37352F] border border-[#E6E6E2] hover:bg-[#ECECE8] transition cursor-pointer"
-            >
-              看详情
-            </button>
-          </div>
-        </div>
-      </div>
-    `;
-
-    marker.bindPopup(popupHtml, { maxWidth: 280 });
+    // 每次打开时读取当前出发日期，避免显示旧的休馆提示。
+    marker.bindPopup(() => {
+      const popup = marker.getPopup();
+      const size = map.getSize();
+      const mapTop = map.getContainer().getBoundingClientRect().top;
+      const statusBottom = document.getElementById('map-status-title').parentElement.getBoundingClientRect().bottom;
+      const topPadding = Math.max(52, statusBottom - mapTop + 8);
+      popup.options.minWidth = Math.max(0, Math.min(268, size.x - 32));
+      popup.options.maxWidth = popup.options.minWidth;
+      popup.options.autoPanPaddingTopLeft = [12, topPadding];
+      popup.options.autoPanPaddingBottomRight = [12, 12];
+      popup.options.maxHeight = Math.max(64, size.y - topPadding - 44);
+      return popupHtmlForSpot(spot);
+    }, { autoPanPadding: [12, 12] });
     marker.on('popupopen', ({ popup }) => {
-      popup.getElement().querySelector('[data-popup-details]').onclick = () => selectSpot(spot.id, false, true);
+      popup.getElement().onclick = event => {
+        if (event.target.closest('[data-popup-details]')) selectSpot(spot.id, false, true);
+      };
     });
     marker.on('click', () => {
-      selectSpot(spot.id, false, true);
+      const sideBySide = window.matchMedia('(min-width: 1024px)').matches;
+      selectSpot(spot.id, false, sideBySide);
     });
 
     marker.addTo(markersLayer);
     markerMap.set(spot.id, marker);
   });
 
-  // 3. 更新地图左上角状态条
+  updateMapStatus(spots);
+  if (shouldFitBounds) fitRoute(spots, true);
+}
+
+function renderSpotBanner(spot, heading, isPopup = false) {
+  const hasPhoto = spot.image && !unavailableSpotPhotos.has(spot.image);
+  const credit = spot.imageAttribution;
+  const focusY = Number.isFinite(spot.imageFocusY) ? spot.imageFocusY : 50;
+  const photoCredit = credit ? `
+    <a href="${escapeHtml(credit.source)}" title="${escapeHtml(`${spot.imageCredit || '图源'} · ${credit.title} · ${credit.author} · 缩放并压缩为 JPEG`)}" target="_blank" rel="noopener noreferrer">图源：${escapeHtml(credit.author)}</a>
+    <a href="${escapeHtml(credit.licenseUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(credit.license)}</a>
+  ` : escapeHtml(spot.imageCredit || '');
+  return `
+    <div class="spot-banner ${isPopup ? 'spot-popup-heading' : 'spot-card-heading'} ${hasPhoto ? 'spot-banner-with-photo' : ''}" style="background: ${escapeHtml(spot.coverGradient)}; --spot-photo-focus: ${focusY}%;">
+      ${hasPhoto ? `<img class="spot-banner-image" src="${escapeHtml(spot.image)}" alt="${escapeHtml(spot.name)}实景" loading="${isPopup ? 'eager' : 'lazy'}" decoding="async" />` : ''}
+      ${heading}
+      ${hasPhoto && photoCredit ? `<div class="spot-photo-credit">${photoCredit}</div>` : ''}
+    </div>
+  `;
+}
+
+function popupHtmlForSpot(spot) {
+  const heading = `
+    <div class="spot-banner-caption flex items-center gap-2 min-w-0">
+      <span class="spot-banner-emoji text-lg">${escapeHtml(spot.emoji)}</span>
+      <div class="min-w-0">
+        <div class="text-[10px] font-medium opacity-90">${escapeHtml(getDayLabel(spot.day))} · ${escapeHtml(spot.category)}</div>
+        <div class="spot-popup-name text-xs font-bold">${escapeHtml(spot.name)}</div>
+      </div>
+    </div>
+  `;
+  return `
+    <div class="font-sans">
+      ${renderClosureWarning(spot)}
+      ${renderSpotBanner(spot, heading, true)}
+      <div class="p-3 bg-white space-y-2">
+        <div class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-medium border ${getPolicyBadgeClass(spot.studentPolicy.status)}">
+          ${escapeHtml(spot.studentPolicy.label)}
+        </div>
+        <div class="text-[11px] text-[#787774] leading-snug">
+          🕒 ${escapeHtml(spot.hours)}
+        </div>
+        <div class="flex items-center gap-1.5 pt-1">
+          <a
+            href="${escapeHtml(getGoogleMapsUrl(spot))}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="spot-popup-navigation flex-1 text-center py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-[#37352F] text-white hover:bg-[#22211D] transition no-underline"
+          >
+            📍 Google Maps
+          </a>
+          <button
+            type="button"
+            data-popup-details
+            class="py-1.5 px-2.5 rounded-lg text-[11px] font-medium bg-[#F7F7F5] text-[#37352F] border border-[#E6E6E2] hover:bg-[#ECECE8] transition cursor-pointer"
+          >
+            看详情
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function updateMapStatus(spots) {
   const statusTitle = document.getElementById('map-status-title');
   const statusSub = document.getElementById('map-status-sub');
   statusSub.classList.add('hidden', 'sm:block');
@@ -364,175 +534,203 @@ function renderMap(spots, shouldFitBounds = false) {
     statusSub.textContent = `当前显示 ${spots.length} 个锚点 · 点击气泡或右侧卡片联动`;
   } else {
     const meta = DAY_META[currentDay];
-    statusTitle.innerHTML = `<span class="w-2 h-2 rounded-full" style="background-color:${escapeHtml(meta.color)}"></span><span>${escapeHtml(meta.label)} · ${escapeHtml(meta.date)}</span>`;
+    statusTitle.innerHTML = `<span class="w-2 h-2 rounded-full" style="background-color:${escapeHtml(meta.color)}"></span><span>${escapeHtml(getDayLabel(currentDay))}</span>`;
     statusSub.textContent = meta.title;
   }
-
-  // 4. 自动缩放视野
-  if (shouldFitBounds) fitRoute(spots, true);
 }
 
 // 渲染右侧景点卡片列表
 function renderSpotsList(spots) {
-  const container = document.getElementById('spots-list');
-  const countLabel = document.getElementById('spot-count-label');
-  countLabel.textContent = `显示 ${spots.length} 个地点`;
+  const container = document.getElementById('spot-groups');
+  document.getElementById('spot-count-label').textContent = `显示 ${spots.length} 个地点`;
 
-  const emptyState = DAY_META[currentDay]?.emptyState;
-  if (emptyState && spots.length === 0) {
-    const destination = SPOTS.find(spot => spot.id === emptyState.destinationId);
-    container.innerHTML = `
-      <div class="bg-white border border-notionBorder rounded-2xl p-5 text-center space-y-2.5">
-        <div class="text-3xl">${escapeHtml(emptyState.emoji)}</div>
-        <h3 class="text-sm font-bold text-notionText">${escapeHtml(emptyState.title)}</h3>
-        <p class="text-xs text-notionMuted leading-relaxed">${escapeHtml(emptyState.description)}</p>
-        ${destination ? `<a
-          href="${escapeHtml(getGoogleMapsUrl(destination))}"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#37352F] text-white hover:bg-[#22211D] transition"
-        >
-          <span>📍</span>
-          <span>${escapeHtml(emptyState.destinationLabel)}</span>
-        </a>` : ''}
-      </div>
+  const showEmptyDays = quickFilter === 'all' && !searchQuery.trim();
+  const groups = dayNumbers.map(day => {
+    if (currentDay !== 'all' && currentDay !== day) return '';
+    const daySpots = spots.filter(spot => spot.day === day);
+    const emptyState = DAY_META[day].emptyState;
+    if (!daySpots.length && !(showEmptyDays && emptyState)) return '';
+    return `
+      <section class="space-y-2.5" aria-labelledby="day-group-${day}">
+        ${renderDayHeader(day)}
+        ${daySpots.length ? daySpots.map(renderSpotCard).join('') : renderEmptyDay(emptyState)}
+      </section>
     `;
-    return;
-  }
+  }).join('');
 
-  if (spots.length === 0) {
-    container.innerHTML = `
-      <div class="bg-white border border-notionBorder rounded-2xl p-6 text-center space-y-2">
-        <div class="text-2xl">🔍</div>
-        <div class="text-xs font-semibold text-notionText">没有找到匹配的景点</div>
-        <p class="text-[11px] text-notionMuted">试试切换天数、清空搜索词或点击“全部”筛选。</p>
-      </div>
-    `;
-    return;
-  }
+  container.innerHTML = groups || `
+    <div class="bg-white border border-notionBorder rounded-2xl p-6 text-center space-y-2">
+      <h2 class="text-xs font-semibold text-notionText">没有找到匹配的景点</h2>
+      <p class="text-[11px] text-notionMuted">试试切换天数、清空搜索词或点击“全部”筛选。</p>
+    </div>
+  `;
+}
 
-  let html = '';
-  let lastDay = null;
+function renderDayHeader(day) {
+  const meta = DAY_META[day];
+  return `
+    <div class="space-y-1.5">
+      <h2 id="day-group-${day}" class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold">
+        <span class="day-group-label" data-day-heading="${day}" style="--day-color:${escapeHtml(meta.color)}">${escapeHtml(getDayLabel(day))}</span>
+        <span>${escapeHtml(meta.title)}</span>
+      </h2>
+      ${meta.transport ? `<p class="transport-note"><strong>交通</strong><span>${escapeHtml(meta.transport)}</span></p>` : ''}
+    </div>
+  `;
+}
 
-  spots.forEach(spot => {
-    const meta = DAY_META[spot.day];
-    if (spot.day !== lastDay) {
-      lastDay = spot.day;
-      html += `
-        <div class="flex items-center gap-2 pt-1 pb-0.5">
-          <span class="px-2 py-0.5 rounded-md text-[11px] font-bold text-white" style="background-color: ${escapeHtml(meta.color)};">${escapeHtml(meta.label)}</span>
-          <span class="text-xs font-semibold text-notionText truncate">${escapeHtml(meta.date)} · ${escapeHtml(meta.title)}</span>
-        </div>
-      `;
-    }
-
-    const isActive = spot.id === activeSpotId;
-    html += `
-      <article
-        id="card-${escapeHtml(spot.id)}"
-        data-spot-id="${escapeHtml(spot.id)}"
-        class="spot-card bg-white border border-notionBorder rounded-2xl overflow-hidden cursor-pointer ${isActive ? 'active-card' : 'hover:border-[#C8C8C2]'}"
+function renderEmptyDay(emptyState) {
+  const destination = SPOTS.find(spot => spot.id === emptyState.destinationId);
+  return `
+    <div class="bg-white border border-notionBorder rounded-2xl p-5 text-center space-y-2.5">
+      <div class="text-3xl">${escapeHtml(emptyState.emoji)}</div>
+      <h3 class="text-sm font-bold text-notionText">${escapeHtml(emptyState.title)}</h3>
+      <p class="text-xs text-notionMuted leading-relaxed">${escapeHtml(emptyState.description)}</p>
+      ${destination ? `<a
+        href="${escapeHtml(getGoogleMapsUrl(destination))}"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#37352F] text-white hover:bg-[#22211D] transition"
       >
-        <!-- 顶部视觉头图占位区（零版权风险，实拍后可替换） -->
-        <div class="px-3.5 py-2.5 text-white flex items-center justify-between" style="background: ${escapeHtml(spot.coverGradient)};">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-8 h-8 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-base shrink-0">
-              ${escapeHtml(spot.emoji)}
-            </div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
-                <h3 class="text-sm font-bold truncate">${escapeHtml(spot.name)}</h3>
-                <span class="text-[10px] px-1.5 py-0.5 rounded bg-black/20 font-medium shrink-0">${escapeHtml(spot.category)}</span>
-              </div>
-            </div>
+        <span>📍</span>
+        <span>${escapeHtml(emptyState.destinationLabel)}</span>
+      </a>` : ''}
+    </div>
+  `;
+}
+
+function renderSpotCard(spot) {
+  const isActive = spot.id === activeSpotId;
+  const visitStatus = getVisitStatus(spot.id);
+  const note = planner.spots?.[spot.id]?.note || '';
+  const heading = `
+    <div class="spot-banner-caption flex items-center gap-2.5 min-w-0">
+      <div class="spot-banner-emoji w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center text-base shrink-0">
+        ${escapeHtml(spot.emoji)}
+      </div>
+      <div class="spot-card-name flex items-baseline flex-wrap gap-x-1.5 gap-y-1 min-w-0">
+        <h3 class="text-sm font-bold">${escapeHtml(spot.name)}</h3>
+        <span class="text-[10px] px-1.5 py-0.5 rounded bg-black/30 font-medium shrink-0">${escapeHtml(spot.category)}</span>
+      </div>
+    </div>
+    <div class="spot-rating text-right shrink-0">
+      <div class="text-xs font-bold">★ ${spot.rating.toFixed(1)}</div>
+      <div class="text-[10px] opacity-90">Google评分</div>
+    </div>
+  `;
+  return `
+    <article
+      id="card-${escapeHtml(spot.id)}"
+      data-spot-id="${escapeHtml(spot.id)}"
+      data-visit-status="${visitStatus}"
+      class="spot-card bg-white border border-notionBorder rounded-2xl overflow-hidden cursor-pointer ${isActive ? 'active-card' : 'hover:border-[#C8C8C2]'}"
+    >
+      ${renderClosureWarning(spot)}
+      ${renderSpotBanner(spot, heading)}
+
+      <!-- 卡片主体信息 -->
+      <div class="spot-card-content p-3.5 space-y-2.5">
+        <!-- 海外留学生门票/优惠高亮条 -->
+        <div class="p-2 rounded-xl border text-[11px] leading-relaxed ${getPolicyBadgeClass(spot.studentPolicy.status)}">
+          <div class="font-bold">${escapeHtml(spot.studentPolicy.label)}</div>
+          <div class="opacity-90 mt-0.5">${escapeHtml(spot.studentPolicy.detail)}</div>
+        </div>
+
+        <!-- 营业时间、门票与地址 -->
+        <div class="space-y-1 text-[11px] text-notionText">
+          <div class="flex items-start gap-1.5">
+            <span class="shrink-0">🕒</span>
+            <span><strong class="font-medium text-notionMuted">营业：</strong>${escapeHtml(spot.hours)}</span>
           </div>
-          <div class="text-right shrink-0 pl-2">
-            <div class="text-xs font-bold flex items-center gap-0.5 justify-end">
-              <span>★</span>
-              <span>${spot.rating.toFixed(1)}</span>
-            </div>
-            <div class="text-[10px] opacity-80">Google评分</div>
+          <div class="flex items-start gap-1.5">
+            <span class="shrink-0">🎟️</span>
+            <span><strong class="font-medium text-notionMuted">门票：</strong>${escapeHtml(spot.ticket)}</span>
+          </div>
+          <div class="flex items-start gap-1.5">
+            <span class="shrink-0">📍</span>
+            <span class="text-notionMuted">${escapeHtml(spot.address)}</span>
           </div>
         </div>
 
-        <!-- 卡片主体信息 -->
-        <div class="p-3.5 space-y-2.5">
-          <!-- 海外留学生门票/优惠高亮条 -->
-          <div class="p-2 rounded-xl border text-[11px] leading-relaxed ${getPolicyBadgeClass(spot.studentPolicy.status)}">
-            <div class="font-bold">${escapeHtml(spot.studentPolicy.label)}</div>
-            <div class="opacity-90 mt-0.5">${escapeHtml(spot.studentPolicy.detail)}</div>
+        <!-- Google 评价提炼（好评 + 避坑） -->
+        <div class="bg-notionBg rounded-xl p-2.5 space-y-1.5 text-[11px] border border-notionBorder/70">
+          <div class="space-y-0.5">
+            ${spot.reviews.pros.map(p => `<div class="flex items-start gap-1.5 text-notionText"><span class="shrink-0">👍</span><span>${escapeHtml(p)}</span></div>`).join('')}
           </div>
-
-          <!-- 营业时间、门票与地址 -->
-          <div class="space-y-1 text-[11px] text-notionText">
-            <div class="flex items-start gap-1.5">
-              <span class="shrink-0">🕒</span>
-              <span><strong class="font-medium text-notionMuted">营业：</strong>${escapeHtml(spot.hours)}</span>
-            </div>
-            <div class="flex items-start gap-1.5">
-              <span class="shrink-0">🎟️</span>
-              <span><strong class="font-medium text-notionMuted">门票：</strong>${escapeHtml(spot.ticket)}</span>
-            </div>
-            <div class="flex items-start gap-1.5">
-              <span class="shrink-0">📍</span>
-              <span class="text-notionMuted">${escapeHtml(spot.address)}</span>
-            </div>
-          </div>
-
-          <!-- Google 评价提炼（好评 + 避坑） -->
-          <div class="bg-notionBg rounded-xl p-2.5 space-y-1.5 text-[11px] border border-notionBorder/70">
-            <div class="space-y-0.5">
-              ${spot.reviews.pros.map(p => `<div class="flex items-start gap-1.5 text-notionText"><span class="shrink-0">👍</span><span>${escapeHtml(p)}</span></div>`).join('')}
-            </div>
-            <div class="flex items-start gap-1.5 text-amber-800 pt-1 border-t border-notionBorder/70">
-              <span class="shrink-0">⚠️</span>
-              <span><strong>避坑：</strong>${escapeHtml(spot.reviews.pitfall)}</span>
-            </div>
-          </div>
-
-          <!-- 底部操作按钮 -->
-          <div class="flex items-center gap-2 pt-0.5">
-            <a
-              href="${escapeHtml(getGoogleMapsUrl(spot))}"
-              target="_blank"
-              rel="noopener noreferrer"
-              onclick="event.stopPropagation()"
-              class="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold bg-[#37352F] hover:bg-[#22211D] text-white transition"
-            >
-              <span>📍</span>
-              <span>在 Google Maps 打开</span>
-            </a>
-            <button
-              type="button"
-              data-copy-address="${escapeHtml(spot.address)}"
-              class="btn-copy-addr inline-flex items-center justify-center gap-1 py-2 px-3 rounded-xl text-xs font-medium bg-notionBg hover:bg-[#ECECE8] text-notionText border border-notionBorder transition cursor-pointer shrink-0"
-            >
-              <span>📋</span>
-              <span>复制地址</span>
-            </button>
+          <div class="flex items-start gap-1.5 text-amber-800 pt-1 border-t border-notionBorder/70">
+            <span class="shrink-0">⚠️</span>
+            <span><strong>避坑：</strong>${escapeHtml(spot.reviews.pitfall)}</span>
           </div>
         </div>
-      </article>
-    `;
+
+        <!-- 底部操作按钮 -->
+        <div class="flex items-center gap-2 pt-0.5">
+          <a
+            href="${escapeHtml(getGoogleMapsUrl(spot))}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold bg-[#37352F] hover:bg-[#22211D] text-white transition"
+          >
+            <span>📍</span>
+            <span>在 Google Maps 打开</span>
+          </a>
+          <button
+            type="button"
+            data-copy-address="${escapeHtml(spot.address)}"
+            class="btn-copy-addr inline-flex items-center justify-center gap-1 py-2 px-3 rounded-xl text-xs font-medium bg-notionBg hover:bg-[#ECECE8] text-notionText border border-notionBorder transition cursor-pointer shrink-0"
+          >
+            <span>📋</span>
+            <span>复制地址</span>
+          </button>
+        </div>
+      </div>
+      <div class="spot-workbench">
+        <div class="visit-controls" role="group" aria-label="${escapeHtml(spot.name)}的打卡状态">
+          ${Object.entries(VISIT_STATUSES).map(([status, label]) => `
+            <button type="button" data-set-visit="${status}" aria-pressed="${status === visitStatus}">${label}</button>
+          `).join('')}
+        </div>
+        <details class="spot-note">
+          <summary>我的个人备注</summary>
+          <textarea rows="2" data-spot-note aria-label="${escapeHtml(spot.name)}的个人备注" placeholder="酒店、高铁车次、预约码…">\n${escapeHtml(note)}</textarea>
+        </details>
+      </div>
+    </article>
+  `;
+}
+
+function updateMarkerStatus(spotId) {
+  const pin = markerMap.get(spotId)?.getElement()?.querySelector('.marker-pin');
+  if (pin) pin.dataset.visitStatus = getVisitStatus(spotId);
+}
+
+function initSpotWorkbench() {
+  const list = document.getElementById('spot-groups');
+  list.addEventListener('click', event => {
+    const card = event.target.closest('.spot-card');
+    if (!card) return;
+    const spotId = card.dataset.spotId;
+    const statusButton = event.target.closest('[data-set-visit]');
+    const copyButton = event.target.closest('[data-copy-address]');
+    if (statusButton) {
+      const status = statusButton.dataset.setVisit;
+      updateVisitPlan(spotId, { status });
+      card.dataset.visitStatus = status;
+      card.querySelectorAll('[data-set-visit]').forEach(button => {
+        button.setAttribute('aria-pressed', button === statusButton);
+      });
+      updateMarkerStatus(spotId);
+      updateCheckInProgress();
+    } else if (copyButton) {
+      copyTextToClipboard(copyButton.dataset.copyAddress, '✅ 已复制地址');
+    } else if (!event.target.closest('a, button, details')) {
+      selectSpot(spotId, true, false);
+    }
   });
-
-  container.innerHTML = html;
-
-  // 绑定卡片点击联动地图
-  container.querySelectorAll('.spot-card').forEach(card => {
-    card.addEventListener('click', () => {
-      const id = card.dataset.spotId;
-      selectSpot(id, true, false);
-    });
-  });
-
-  // 绑定复制地址按钮
-  container.querySelectorAll('.btn-copy-addr').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const addr = btn.dataset.copyAddress;
-      copyTextToClipboard(addr, '✅ 地址已复制，可直接粘贴至 Google Maps');
-    });
+  list.addEventListener('input', event => {
+    if (!event.target.matches('[data-spot-note]')) return;
+    const spotId = event.target.closest('.spot-card').dataset.spotId;
+    updateVisitPlan(spotId, { note: event.target.value });
   });
 }
 
@@ -596,7 +794,7 @@ function exportNotionCSV() {
 
   const rows = SPOTS.map(s => [
     s.name,
-    `Day ${s.day} (${DAY_META[s.day].date})`,
+    getDayLabel(s.day),
     s.category,
     s.address,
     getGoogleMapsUrl(s),
@@ -623,64 +821,84 @@ function exportNotionCSV() {
   showToast('✅ 已导出 CSV，可直接导入 Notion Database！');
 }
 
-/**
- * =========================================================================
- * 6. 留学生工具箱 Checklist（localStorage 持久化）
- * =========================================================================
- */
-const STORAGE_KEY = 'tw_student_checklist_v1';
-
-function loadChecklistState() {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-  } catch {
-    return {};
-  }
-}
-
-function saveChecklistState(state) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch (e) {
-    console.warn('localStorage unavailable:', e);
-  }
-}
-
-function renderChecklist() {
-  const container = document.getElementById('checklist-container');
-  const progress = document.getElementById('checklist-progress');
-  const state = loadChecklistState();
-  const items = trip.toolbox.checklist;
-
-  let doneCount = 0;
-  container.innerHTML = items.map(item => {
-    const checked = !!state[item.id];
-    if (checked) doneCount++;
-    return `
-      <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-notionBorder hover:bg-notionBg/70 transition cursor-pointer">
-        <input
-          type="checkbox"
-          data-cid="${escapeHtml(item.id)}"
-          ${checked ? 'checked' : ''}
-          class="mt-0.5 w-4 h-4 rounded accent-[#37352F] cursor-pointer"
-        />
-        <span class="text-xs leading-relaxed ${checked ? 'line-through text-notionMuted' : 'text-notionText'}">
-          ${escapeHtml(item.text)}
-        </span>
-      </label>
-    `;
-  }).join('');
-
-  progress.textContent = `${doneCount} / ${items.length} 完成`;
-
-  container.querySelectorAll('input[type="checkbox"]').forEach(cb => {
-    cb.addEventListener('change', () => {
-      const nextState = loadChecklistState();
-      nextState[cb.dataset.cid] = cb.checked;
-      saveChecklistState(nextState);
-      renderChecklist();
+function initCurrencyConverter() {
+  const fields = document.getElementById('currency-fields');
+  fields.innerHTML = CURRENCIES.map(({ code, label }) => `
+    <label class="currency-field">
+      <span>${label} <strong>${code}</strong></span>
+      <input type="number" inputmode="decimal" min="0" step="any" placeholder="0.00" data-currency="${code}" />
+    </label>
+  `).join('');
+  const inputs = Array.from(fields.querySelectorAll('input'));
+  fields.addEventListener('input', event => {
+    const sourceIndex = inputs.indexOf(event.target);
+    if (sourceIndex < 0) return;
+    const base = event.target.valueAsNumber * CURRENCIES[sourceIndex].rate;
+    const isValid = Number.isFinite(base) && base >= 0;
+    inputs.forEach((input, index) => {
+      if (input === event.target) return;
+      input.value = isValid ? (base / CURRENCIES[index].rate).toFixed(2) : '';
     });
   });
+}
+
+function initChecklist(items) {
+  const container = document.getElementById('checklist-container');
+  const progress = document.getElementById('checklist-progress');
+  container.innerHTML = items.map(item => `
+    <label class="checklist-item flex items-start gap-2 p-2 rounded-lg border border-notionBorder hover:bg-notionBg/70 cursor-pointer">
+      <input
+        type="checkbox"
+        data-cid="${escapeHtml(item.id)}"
+        ${checklistState[item.id] ? 'checked' : ''}
+        class="mt-0.5 w-4 h-4 shrink-0 accent-emerald-700 cursor-pointer"
+      />
+      <span class="text-xs leading-relaxed">${escapeHtml(item.text)}</span>
+    </label>
+  `).join('');
+
+  const updateCount = () => {
+    const doneCount = items.filter(item => checklistState[item.id]).length;
+    progress.textContent = `${doneCount} / ${items.length} 完成`;
+  };
+  updateCount();
+
+  container.addEventListener('change', ({ target }) => {
+    checklistState[target.dataset.cid] = target.checked;
+    saveLocalData(CHECKLIST_STORAGE_KEY, checklistState);
+    updateCount();
+  });
+}
+
+function initPlanReset(modal) {
+  const request = document.getElementById('btn-request-plan-reset');
+  const confirmation = document.getElementById('plan-reset-confirmation');
+  const cancel = document.getElementById('btn-cancel-plan-reset');
+
+  const hideConfirmation = () => {
+    confirmation.hidden = true;
+    request.setAttribute('aria-expanded', 'false');
+  };
+  request.addEventListener('click', () => {
+    confirmation.hidden = false;
+    request.setAttribute('aria-expanded', 'true');
+    cancel.focus();
+  });
+  cancel.addEventListener('click', () => {
+    hideConfirmation();
+    request.focus();
+  });
+  document.getElementById('btn-confirm-plan-reset').addEventListener('click', () => {
+    planner.spots = {};
+    saveLocalData(PLAN_STORAGE_KEY, planner);
+    renderSpotsList(getFilteredSpots());
+    markerMap.forEach((_, id) => updateMarkerStatus(id));
+    updateCheckInProgress();
+    hideConfirmation();
+    modal.close();
+    showToast('已清除本地打卡状态与备注');
+  });
+  modal.addEventListener('close', hideConfirmation);
 }
 
 function initToolbox() {
@@ -689,6 +907,12 @@ function initToolbox() {
 
   document.getElementById('toolbox-title').textContent = toolbox.title;
   document.getElementById('checklist-title').textContent = toolbox.checklistTitle;
+  document.getElementById('checklist-note').textContent = toolbox.checklistNote || '';
+  if (/^https:\/\//i.test(toolbox.checklistSource)) {
+    const source = document.getElementById('checklist-source');
+    source.href = toolbox.checklistSource;
+    source.hidden = false;
+  }
   const links = document.getElementById('toolbox-links');
   links.innerHTML = toolbox.links.map((link, index) => {
     if (!/^https:\/\//i.test(link.url)) return '';
@@ -703,16 +927,18 @@ function initToolbox() {
       </a>
     `;
   }).join('');
-  renderChecklist();
+  initChecklist(toolbox.checklist);
+  initCurrencyConverter();
 
   const modal = document.getElementById('toolbox-modal');
   const open = document.getElementById('btn-toolbox');
   open.hidden = false;
-  open.addEventListener('click', () => modal.classList.remove('hidden'));
-  document.getElementById('btn-close-toolbox').addEventListener('click', () => modal.classList.add('hidden'));
+  open.addEventListener('click', () => modal.showModal());
+  document.getElementById('btn-close-toolbox').addEventListener('click', () => modal.close());
   modal.addEventListener('click', event => {
-    if (event.target === modal) modal.classList.add('hidden');
+    if (event.target === modal) modal.close();
   });
+  initPlanReset(modal);
 }
 
 /**
@@ -732,14 +958,28 @@ window.addEventListener('DOMContentLoaded', async () => {
     return;
   }
 
+  document.addEventListener('error', ({ target }) => {
+    if (!target.matches?.('.spot-banner-image')) return;
+    unavailableSpotPhotos.add(target.getAttribute('src'));
+    const banner = target.closest('.spot-banner');
+    banner.classList.remove('spot-banner-with-photo');
+    banner.querySelector('.spot-photo-credit')?.remove();
+    target.remove();
+  }, true);
+
   dayNumbers = Object.keys(DAY_META).map(Number);
-  document.title = trip.title;
+  document.title = trip.edition ? `${trip.title} · ${trip.edition}` : trip.title;
   document.getElementById('trip-title').textContent = trip.title;
   document.getElementById('trip-subtitle').textContent = trip.subtitle;
+  initDepartureDate();
+  initSpotWorkbench();
   initMap();
   renderDayPills();
   renderAll();
+  updateCheckInProgress();
   initToolbox();
+  initAnalytics();
+  document.getElementById('beta-feedback').hidden = false;
 
   // 搜索框
   const searchInput = document.getElementById('search-input');

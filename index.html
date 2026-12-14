@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>行程地图</title>
+  <title>台湾9天互动攻略地图 · 通用公测版（V1.5）</title>
   <link rel="stylesheet" href="./assets/leaflet/leaflet.css" />
   <link rel="stylesheet" href="./assets/site.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -18,26 +18,28 @@
   <header class="bg-white border-b border-notionBorder sticky top-0 z-30 shrink-0">
     <div class="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
       <!-- 标题区 -->
-      <div class="flex items-center gap-2.5 min-w-0">
+      <div class="flex flex-1 items-center gap-2.5 min-w-0">
         <div class="w-8 h-8 rounded-lg bg-[#37352F] text-white flex items-center justify-center text-base shrink-0 shadow-sm">
           🗺️
         </div>
         <div class="min-w-0">
-          <h1 id="trip-title" class="text-sm sm:text-base font-bold text-notionText truncate">行程地图</h1>
-          <p id="trip-subtitle" class="text-[11px] text-notionMuted truncate"></p>
+          <h1 id="trip-title" class="text-sm sm:text-base font-bold text-notionText leading-tight sm:truncate">行程地图</h1>
+          <p id="trip-subtitle" class="text-[11px] text-notionMuted leading-tight sm:truncate"></p>
         </div>
       </div>
 
       <!-- 右侧功能按钮 -->
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="header-actions flex items-center gap-2 shrink-0">
         <button
           id="btn-toolbox"
           type="button"
+          aria-label="留学生工具箱"
           hidden
           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-notionBg hover:bg-[#ECECE8] text-notionText border border-notionBorder transition cursor-pointer"
         >
           <span>🎒</span>
-          <span>留学生工具箱</span>
+          <span class="hidden sm:inline">留学生工具箱</span>
+          <span class="sm:hidden" aria-hidden="true">工具箱</span>
         </button>
         <button
           id="btn-export-csv"
@@ -51,9 +53,13 @@
       </div>
     </div>
 
-    <!-- 天数胶囊筛选栏 -->
-    <div class="px-4 pb-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="day-pills-container">
-      <!-- 由 JS 动态渲染 -->
+    <div class="flex flex-col sm:flex-row sm:items-center gap-2 px-4 pb-2.5">
+      <div class="flex items-center gap-2 shrink-0">
+        <label for="departure-date" class="text-xs font-medium">出发日期</label>
+        <input id="departure-date" type="date" class="departure-date" />
+        <button id="btn-clear-departure" type="button" class="text-xs text-notionMuted hover:text-notionText" hidden>清除</button>
+      </div>
+      <div id="day-pills-container" class="flex min-w-0 items-center gap-1.5 overflow-x-auto" role="group" aria-label="按天筛选"></div>
     </div>
   </header>
 
@@ -96,6 +102,7 @@
           <input
             id="search-input"
             type="text"
+            aria-label="搜景点、地址或关键词"
             placeholder="搜景点、地址或关键词…"
             class="w-full pl-8 pr-8 py-1.5 text-xs bg-notionBg border border-notionBorder rounded-lg focus:outline-none focus:bg-white focus:border-[#37352F] transition"
           />
@@ -113,53 +120,75 @@
             <button data-filter="夜市" class="qf-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-notionBg text-notionText border border-notionBorder hover:bg-[#ECECE8] transition cursor-pointer">🍢 夜市</button>
             <button data-filter="student" class="qf-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-notionBg text-notionText border border-notionBorder hover:bg-[#ECECE8] transition cursor-pointer">🎓 学生优惠/贴士</button>
           </div>
-          <span class="text-[11px] text-notionMuted" id="spot-count-label" aria-live="polite"></span>
+          <div class="flex items-center gap-2 text-[11px] text-notionMuted" aria-live="polite">
+            <span id="spot-count-label"></span>
+            <span id="check-in-progress" class="check-in-progress"></span>
+          </div>
         </div>
       </div>
 
       <!-- 景点卡片滚动列表 -->
       <div id="spots-list" class="flex-1 overflow-y-auto custom-scroll p-3 space-y-3">
-        <!-- 由 JS 动态渲染 -->
+        <div id="spot-groups" class="space-y-3"></div>
+        <aside id="beta-feedback" class="feedback-card" hidden>
+          <h2 class="text-xs font-semibold text-notionText">✨ V1.5 免费公测</h2>
+          <p class="text-xs text-notionMuted leading-relaxed mt-1">想要实拍实景图、可编辑 Notion 模板，或日本、马来西亚同款路线？欢迎回到小红书评论区留言告诉我！</p>
+        </aside>
       </div>
     </section>
   </main>
 
   <!-- ==================== 留学生行前工具箱弹窗 ==================== -->
-  <div id="toolbox-modal" class="hidden fixed inset-0 z-[1000] bg-black/40 backdrop-blur-[2px] flex items-center justify-center p-4">
-    <div class="bg-white border border-notionBorder rounded-2xl shadow-2xl w-full max-w-lg max-h-[86vh] flex flex-col overflow-hidden">
-      <!-- 弹窗头部 -->
-      <div class="px-5 py-4 border-b border-notionBorder flex items-center justify-between bg-notionBg/60">
-        <div>
-          <h2 class="text-base font-bold text-notionText flex items-center gap-2">
-            <span>🎒</span>
-            <span id="toolbox-title"></span>
-          </h2>
-          <p class="text-xs text-notionMuted mt-0.5">勾选状态自动保存在本地浏览器，下次打开不丢失</p>
-        </div>
-        <button id="btn-close-toolbox" type="button" class="w-8 h-8 rounded-lg hover:bg-[#ECECE8] flex items-center justify-center text-notionMuted hover:text-notionText transition cursor-pointer">✕</button>
+  <dialog id="toolbox-modal" class="toolbox-dialog bg-white border border-notionBorder rounded-2xl shadow-2xl" aria-labelledby="toolbox-title">
+    <!-- 弹窗头部 -->
+    <div class="px-4 sm:px-5 py-3 border-b border-notionBorder flex items-center justify-between bg-notionBg/60 shrink-0">
+      <div>
+        <h2 class="text-base font-bold text-notionText flex items-center gap-2">
+          <span>🎒</span>
+          <span id="toolbox-title"></span>
+        </h2>
+        <p class="text-xs text-notionMuted mt-0.5">材料勾选保存在此浏览器</p>
       </div>
+      <button id="btn-close-toolbox" type="button" aria-label="关闭工具箱" class="w-8 h-8 rounded-lg hover:bg-[#ECECE8] flex items-center justify-center text-notionMuted hover:text-notionText transition cursor-pointer">✕</button>
+    </div>
 
-      <!-- 弹窗内容 -->
-      <div class="p-5 overflow-y-auto custom-scroll space-y-5">
-        <!-- 第三类入台证 Checklist -->
-        <div>
-          <div class="flex items-center justify-between mb-2.5">
-            <h3 id="checklist-title" class="text-xs font-bold uppercase tracking-wider text-notionMuted"></h3>
-            <span id="checklist-progress" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200"></span>
-          </div>
-          <div id="checklist-container" class="space-y-2">
-            <!-- JS 动态渲染 -->
-          </div>
+    <!-- 弹窗内容 -->
+    <div class="p-4 sm:p-5 min-h-0 overflow-y-auto custom-scroll space-y-5">
+      <section class="toolbox-section" aria-labelledby="currency-title">
+        <h3 id="currency-title" class="text-sm font-semibold">离线汇率换算</h3>
+        <p class="text-[11px] text-notionMuted mt-1">任意输入一种币别的金额。参考汇率，以实时银行牌价为准。</p>
+        <div id="currency-fields" class="currency-grid mt-2"></div>
+        <a href="https://rate.bot.com.tw/xrt/all/day?Lang=zh-CN" target="_blank" rel="noopener noreferrer" class="text-[11px] underline text-notionMuted">台湾银行参考牌价</a>
+      </section>
+
+      <!-- 第三类入台证 Checklist -->
+      <section class="toolbox-section" aria-labelledby="checklist-title">
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
+          <h3 id="checklist-title" class="text-sm font-semibold"></h3>
+          <span id="checklist-progress" class="check-in-progress" aria-live="polite"></span>
         </div>
+        <p id="checklist-note" class="text-[11px] text-notionMuted mt-1 mb-2"></p>
+        <div id="checklist-container" class="space-y-2"></div>
+        <a id="checklist-source" class="text-[11px] underline text-notionMuted" target="_blank" rel="noopener noreferrer" hidden>查看移民署申请须知</a>
+      </section>
 
-        <!-- 常用官方直达链接 -->
-        <div>
-          <h3 class="text-xs font-bold uppercase tracking-wider text-notionMuted mb-2.5">常用官方订票与实时查询直达</h3>
-          <div id="toolbox-links" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      <!-- 常用官方直达链接 -->
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-notionMuted mb-2.5">常用官方订票与实时查询直达</h3>
+        <div id="toolbox-links" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      </div>
+      <div class="border-t border-notionBorder pt-3">
+        <button id="btn-request-plan-reset" type="button" aria-controls="plan-reset-confirmation" aria-expanded="false" class="text-xs font-semibold text-red-700 hover:underline">重置本地打卡与备注</button>
+        <div id="plan-reset-confirmation" class="mt-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-900" hidden>
+          <p>要清除此浏览器里的全部景点打卡状态和个人备注吗？</p>
+          <div class="mt-2 flex flex-wrap gap-2">
+            <button id="btn-cancel-plan-reset" type="button" class="rounded-md border border-red-200 bg-white px-3 py-1.5">取消</button>
+            <button id="btn-confirm-plan-reset" type="button" class="rounded-md bg-red-700 px-3 py-1.5 font-semibold text-white">确认清除</button>
+          </div>
         </div>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <!-- ==================== 底部轻量 Toast 提示 ==================== -->
   <div id="toast" class="fixed bottom-5 right-5 z-[1100] bg-[#37352F] text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg opacity-0 translate-y-2 pointer-events-none transition-all duration-200">
