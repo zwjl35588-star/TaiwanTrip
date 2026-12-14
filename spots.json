@@ -1,0 +1,781 @@
+{
+  "trip": {
+    "title": "台湾9天跨年互动攻略地图",
+    "subtitle": "2026/12/29 – 2027/01/06 · 海外留学生专版",
+    "routeName": "台湾西线",
+    "defaultBasemap": "nlsc",
+    "csvFilename": "台湾9天跨年攻略_Notion导入版.csv",
+    "toolbox": {
+      "title": "海外留学生行前工具箱",
+      "checklistTitle": "第三类入台证 · 海外留学生材料清单",
+      "checklist": [
+        {
+          "id": "c1",
+          "text": "有效期 6 个月以上的护照原件与扫描件"
+        },
+        {
+          "id": "c2",
+          "text": "有效海外学生签证 / 居留证（BRP / F1 / 学生签页等）"
+        },
+        {
+          "id": "c3",
+          "text": "学校开具的英文在学证明（Enrollment Letter，建议3个月内）"
+        },
+        {
+          "id": "c4",
+          "text": "近 6 个月 2 寸白底彩色证件照电子版（符合入台证规格）"
+        },
+        {
+          "id": "c5",
+          "text": "国际学生证 ISIC（强烈建议办电子/实体卡，故宫等场馆可省一半门票）"
+        },
+        {
+          "id": "c6",
+          "text": "彩色打印纸质版入台证 + 往返机票与首晚住宿确认单"
+        }
+      ],
+      "links": [
+        {
+          "url": "https://www.thsrc.com.tw/",
+          "emoji": "🚄",
+          "label": "台湾高铁早鸟订票 (THSR)",
+          "detail": "出发前29天抢早鸟65折"
+        },
+        {
+          "url": "https://www.railway.gov.tw/",
+          "emoji": "🚆",
+          "label": "台铁订票 (TRA)",
+          "detail": "平溪线/十分/嘉义-台南"
+        },
+        {
+          "url": "https://afrts.forest.gov.tw/",
+          "emoji": "🚂",
+          "label": "阿里山林铁 · 祝山观日线",
+          "detail": "提前预约日出小火车票"
+        },
+        {
+          "url": "https://www.taiwantrip.com.tw/",
+          "emoji": "🚌",
+          "label": "台湾好行观光巴士",
+          "detail": "台中高铁站直达日月潭"
+        },
+        {
+          "url": "https://www.cwa.gov.tw/",
+          "emoji": "🌤️",
+          "label": "台湾中央气象署 (CWA)",
+          "detail": "实时查台北降雨概率与阿里山清晨日出气温"
+        }
+      ]
+    }
+  },
+  "DAY_META": {
+    "1": {
+      "label": "Day 1",
+      "date": "12/29 周二",
+      "title": "抵达桃园 · 台北初体验与地道夜市",
+      "color": "#E05A47"
+    },
+    "2": {
+      "label": "Day 2",
+      "date": "12/30 周三",
+      "title": "故宫深度游 + 淡水河畔落日",
+      "color": "#2E7D6F"
+    },
+    "3": {
+      "label": "Day 3",
+      "date": "12/31 跨年",
+      "title": "十分九份山城 + 台北101跨年烟火",
+      "color": "#7C4DFF"
+    },
+    "4": {
+      "label": "Day 4",
+      "date": "01/01 元旦",
+      "title": "台北文青慢游 -> 高铁南下台中",
+      "color": "#D97706"
+    },
+    "5": {
+      "label": "Day 5",
+      "date": "01/02 周六",
+      "title": "日月潭环湖骑行与游船",
+      "color": "#0284C7"
+    },
+    "6": {
+      "label": "Day 6",
+      "date": "01/03 周日",
+      "title": "穿越新中横 -> 入驻阿里山",
+      "color": "#15803D"
+    },
+    "7": {
+      "label": "Day 7",
+      "date": "01/04 周一",
+      "title": "阿里山日出 -> 嘉义老城与夜市",
+      "color": "#BE185D"
+    },
+    "8": {
+      "label": "Day 8",
+      "date": "01/05 周二",
+      "title": "台南快闪 -> 台北迪化街与饶河收官",
+      "color": "#4F46E5"
+    },
+    "9": {
+      "label": "Day 9",
+      "date": "01/06 周三",
+      "title": "台式早餐 -> 桃园机场返程",
+      "color": "#475569",
+      "emptyState": {
+        "emoji": "🥐✈️",
+        "label": "返程",
+        "title": "Day 9（1月6日 周三）：台式早餐 -> 返程",
+        "description": "上午在酒店附近找一家本地早餐店吃蛋饼、萝卜糕、饭团配冰豆浆，补买凤梨酥/太阳饼，随后从台北车站搭桃园机场捷运直达桃园国际机场返程。",
+        "destinationId": "spot-1",
+        "destinationLabel": "导航至桃园国际机场"
+      }
+    }
+  },
+  "SPOTS": [
+    {
+      "id": "spot-1",
+      "day": 1,
+      "order": 1,
+      "name": "桃园国际机场",
+      "category": "交通",
+      "lat": 25.0797,
+      "lng": 121.2342,
+      "placeId": "ChIJ1RXSYsCfQjQRCbG1qZC2o3A",
+      "address": "33758 台湾桃園市大園區三石里航站南路9號",
+      "hours": "24小时营运（机场捷运直达车约 06:00–23:30）",
+      "ticket": "机场捷运至台北车站 NT$160",
+      "studentPolicy": {
+        "status": "free",
+        "label": "💳 落地必办：取现 + 悠游卡",
+        "detail": "入境大厅 ATM 可直接取新台币；便利店或捷运柜台买悠游卡，全台湾捷运/公交/超商通用"
+      },
+      "rating": 4.4,
+      "reviews": {
+        "pros": [
+          "机场捷运直达车约35分钟进台北车站，标示非常清晰",
+          "入境大厅有多家电信柜台，买5-10天无限流量卡很方便"
+        ],
+        "pitfall": "晚间若航班延误错过末班捷运，需改搭国光客运1819路进市区。"
+      },
+      "coverGradient": "linear-gradient(135deg, #334155 0%, #64748B 100%)",
+      "emoji": "✈️"
+    },
+    {
+      "id": "spot-2",
+      "day": 1,
+      "order": 2,
+      "name": "八德兴仁花园夜市·唯莓主义",
+      "category": "夜市",
+      "lat": 24.9305,
+      "lng": 121.2835,
+      "placeId": "ChIJhxiHRNIYaDQRFG2a2zEPDZ0",
+      "address": "334 台湾桃園市八德區福興里長興路46號 A区A24摊",
+      "hours": "周二、五、六、日 17:00–00:00（12/29正好周二开市）",
+      "ticket": "免费入场 · 小吃丰俭由人",
+      "studentPolicy": {
+        "status": "free",
+        "label": "💃 朋友清单：跳舞摊位待核实",
+        "detail": "店家曾推出“买10杯就跳一次”活动，出发前建议先查粉专或现场确认当日是否出摊"
+      },
+      "rating": 4.3,
+      "reviews": {
+        "pros": [
+          "北台湾规模数一数二的花园夜市，分为美食天地与欢乐王国两区",
+          "摊位动线宽敞、有遮雨棚，下雨天也能轻松逛"
+        ],
+        "pitfall": "离机场捷运有距离，建议打车或包车顺路停靠，且需备现金。"
+      },
+      "coverGradient": "linear-gradient(135deg, #E11D48 0%, #FB7185 100%)",
+      "emoji": "🍓"
+    },
+    {
+      "id": "spot-3",
+      "day": 1,
+      "order": 3,
+      "name": "西门町",
+      "category": "老街",
+      "lat": 25.0422,
+      "lng": 121.5081,
+      "placeId": "ChIJKyaoGAmpQjQR99RS3zrx9Ms",
+      "address": "108 台湾台北市萬華區（捷运西门站6号出口）",
+      "hours": "商圈店铺多为 11:00–22:30",
+      "ticket": "免费逛街",
+      "studentPolicy": {
+        "status": "free",
+        "label": "🛍️ 免费入场 · 住宿交通枢纽",
+        "detail": "距离台北车站仅1站捷运，周边平价青旅与设计酒店密集，非常适合学生群体连住"
+      },
+      "rating": 4.5,
+      "reviews": {
+        "pros": [
+          "老字号阿宗面线、鸭肉扁、手摇饮和潮流选物店高度集中",
+          "夜晚街头艺人表演多，感受台北年轻活力的最佳第一站"
+        ],
+        "pitfall": "周末与节假日人潮极密，热门小吃常需排队15-20分钟。"
+      },
+      "coverGradient": "linear-gradient(135deg, #EA580C 0%, #F59E0B 100%)",
+      "emoji": "🌆"
+    },
+    {
+      "id": "spot-4",
+      "day": 1,
+      "order": 4,
+      "name": "宁夏夜市",
+      "category": "夜市",
+      "lat": 25.0558,
+      "lng": 121.5153,
+      "placeId": "ChIJxUXPVmupQjQRtBB6oj-S5qI",
+      "address": "103 台湾臺北市大同區星明里寧夏路",
+      "hours": "每日 17:00–00:00",
+      "ticket": "免费入场 · 人均 NT$200–350 吃饱",
+      "studentPolicy": {
+        "status": "free",
+        "label": "🍢 必去夜市 · 纯拼古早味",
+        "detail": "几乎全是本地人常吃的老字号摊位，无杂乱纪念品，体验台北真实夜生活首选"
+      },
+      "rating": 4.4,
+      "reviews": {
+        "pros": [
+          "刘芋仔蛋黄芋饼、圆环边蚵仔煎、猪肝荣仔、豆花庄水准极稳",
+          "一条直街动线紧凑，不费脚力就能吃遍精华"
+        ],
+        "pitfall": "街道较窄，19:00-21:00高峰期走路会比较挤，建议18:00前抵达。"
+      },
+      "coverGradient": "linear-gradient(135deg, #D97706 0%, #FBBF24 100%)",
+      "emoji": "🏮"
+    },
+    {
+      "id": "spot-5",
+      "day": 2,
+      "order": 1,
+      "name": "国立故宫博物院",
+      "category": "必去",
+      "lat": 25.1024,
+      "lng": 121.5485,
+      "placeId": "ChIJfUpAzTqsQjQRwQl6ORhwbV0",
+      "address": "111 台湾臺北市士林區至善路二段221號",
+      "hours": "周二至周日 09:00–17:00（⚠️ 周一休馆）",
+      "ticket": "普通票 NT$350 / 国际学生证 NT$150",
+      "studentPolicy": {
+        "status": "isic",
+        "label": "✅ 认国际学生证 ISIC",
+        "detail": "普通票NT$350，持有效国际学生证(ISIC)享优惠票NT$150，注意周一休馆"
+      },
+      "rating": 4.7,
+      "reviews": {
+        "pros": [
+          "馆藏华夏文物世界顶级，翠玉白菜、肉形石、毛公鼎必看",
+          "语音导览与免费定时代导览讲解非常扎实，值得留足3-4小时"
+        ],
+        "pitfall": "10:30后旅行团扎堆，强烈建议9:00开馆即进场先直奔3楼热门展厅。"
+      },
+      "coverGradient": "linear-gradient(135deg, #0F766E 0%, #14B8A6 100%)",
+      "emoji": "🏛️"
+    },
+    {
+      "id": "spot-6",
+      "day": 2,
+      "order": 2,
+      "name": "淡水老街",
+      "category": "老街",
+      "lat": 25.1704,
+      "lng": 121.4419,
+      "placeId": "ChIJkf3MYFilQjQRxSE-z1AbDKQ",
+      "address": "251 台湾新北市淡水區草東里中正路",
+      "hours": "全天开放（店家多为 10:00–21:00）",
+      "ticket": "免费游览",
+      "studentPolicy": {
+        "status": "free",
+        "label": "🌊 免费河岸漫步 · 捷运直达",
+        "detail": "捷运红线坐到底站即达，可顺路逛红毛城与真理大学（部分古迹凭学生证享优惠）"
+      },
+      "rating": 4.4,
+      "reviews": {
+        "pros": [
+          "河岸步道视野开阔，阿给、鱼丸汤、阿婆铁蛋极具地方特色",
+          "下午光线柔和，街头艺人驻唱氛围非常松弛"
+        ],
+        "pitfall": "老街主干道商业化略高，往山上走一点去老店吃文化阿给更地道。"
+      },
+      "coverGradient": "linear-gradient(135deg, #0284C7 0%, #38BDF8 100%)",
+      "emoji": "🌅"
+    },
+    {
+      "id": "spot-7",
+      "day": 2,
+      "order": 3,
+      "name": "淡水渔人码头",
+      "category": "自然",
+      "lat": 25.183,
+      "lng": 121.4106,
+      "placeId": "ChIJRSgaykmlQjQRhZDdIAi5eu0",
+      "address": "251 台湾新北市淡水區沙崙里觀海路199號",
+      "hours": "全天开放（推荐 16:30–18:00 看日落）",
+      "ticket": "免费入园（淡水老街搭渡轮约 NT$60）",
+      "studentPolicy": {
+        "status": "free",
+        "label": "🌇 免费绝美日落机位",
+        "detail": "从淡水老街码头搭蓝色公路渡轮或红26公车直达，刷悠游卡即可"
+      },
+      "rating": 4.4,
+      "reviews": {
+        "pros": [
+          "情人桥与长木栈道配淡水河口夕阳非常出片",
+          "傍晚灯光亮起后海风习习，很适合放空聊天"
+        ],
+        "pitfall": "12月底海风偏冷且风大，务必带防风外套，阴雨天可能看不到完整落日。"
+      },
+      "coverGradient": "linear-gradient(135deg, #2563EB 0%, #F97316 100%)",
+      "emoji": "⛵"
+    },
+    {
+      "id": "spot-8",
+      "day": 3,
+      "order": 1,
+      "name": "十分老街",
+      "category": "老街",
+      "lat": 25.0426,
+      "lng": 121.7766,
+      "placeId": "ChIJ_____y9RXTQRvnNyOkDE3vY",
+      "address": "226 台湾新北市平溪區十分里十分街81號",
+      "hours": "全天开放（天灯店铺多为 09:00–19:00）",
+      "ticket": "免费入街（放天灯约 NT$200–250/个）",
+      "studentPolicy": {
+        "status": "free",
+        "label": "🏮 跨年仪式感：铁道放天灯",
+        "detail": "多人拼一个四色天灯人均仅几十台币，店家会全程帮忙用手机拍连拍和视频"
+      },
+      "rating": 4.3,
+      "reviews": {
+        "pros": [
+          "火车直接从老街民宅中间缓缓驶过，非常有台湾电影画面感",
+          "年底写下新年愿望放飞天灯仪式感拉满"
+        ],
+        "pitfall": "平溪线火车班次约1小时一班，务必提前看准时刻表或选择包车。"
+      },
+      "coverGradient": "linear-gradient(135deg, #B45309 0%, #F59E0B 100%)",
+      "emoji": "🪁"
+    },
+    {
+      "id": "spot-9",
+      "day": 3,
+      "order": 2,
+      "name": "九份老街",
+      "category": "老街",
+      "lat": 25.1099,
+      "lng": 121.8452,
+      "placeId": "ChIJcZT7-hdFXTQR0qekplqCFV8",
+      "address": "224 台湾新北市瑞芳區基山街",
+      "hours": "店家多为 09:00–19:00（红灯笼约 17:30 亮起）",
+      "ticket": "免费游览（茶楼泡茶约 NT$300/人）",
+      "studentPolicy": {
+        "status": "free",
+        "label": "🍵 山城茶楼 · 跨年夜早撤",
+        "detail": "12/31 建议 16:00 前启程回台北，避开跨年夜进城大堵车与信义区交管"
+      },
+      "rating": 4.3,
+      "reviews": {
+        "pros": [
+          "阿柑姨芋圆边吃边看山海全景、竖崎路红灯笼石阶怀旧感十足",
+          "选一家临海茶楼泡台湾高山茶体验极佳"
+        ],
+        "pitfall": "九份冬季极易下雨起雾，石阶湿滑需穿防滑鞋，且部分小巷人挤人。"
+      },
+      "coverGradient": "linear-gradient(135deg, #991B1B 0%, #DC2626 100%)",
+      "emoji": "🫖"
+    },
+    {
+      "id": "spot-10",
+      "day": 3,
+      "order": 3,
+      "name": "台北101",
+      "category": "跨年",
+      "lat": 25.0339,
+      "lng": 121.5645,
+      "placeId": "ChIJH56c2rarQjQRphD9gvC8BhI",
+      "address": "110 台湾臺北市信義區西村里信義路五段7號",
+      "hours": "商场 11:00–21:30 · 跨年烟火 00:00 准时绽放",
+      "ticket": "广场看烟火免费 / 观景台约 NT$600",
+      "studentPolicy": {
+        "status": "online_deal",
+        "label": "🎫 观景台建议线上购票",
+        "detail": "跨年烟火广场免费观看；若登观景台，Klook/官网提前购票比现场更省时，学生票通常需核验本地在学证明"
+      },
+      "rating": 4.6,
+      "reviews": {
+        "pros": [
+          "跨年夜万人倒数与摩天大楼360度烟火秀震撼度满分",
+          "跨年夜台北捷运通常连续42小时不收班，散场有保障"
+        ],
+        "pitfall": "12/31 晚间周边全面交管，散场捷运站需排队，建议先吃宵夜错峰搭车。"
+      },
+      "coverGradient": "linear-gradient(135deg, #4338CA 0%, #7C3AED 100%)",
+      "emoji": "🎆"
+    },
+    {
+      "id": "spot-11",
+      "day": 3,
+      "order": 4,
+      "name": "象山亲山步道",
+      "category": "跨年",
+      "lat": 25.0273,
+      "lng": 121.5706,
+      "placeId": "ChIJb3PRhjmrQjQRiLeP3czECDo",
+      "address": "110 台湾臺北市信義區三犁里信義路五段150巷342弄157號",
+      "hours": "24小时开放（捷运象山站步行约10分钟至登山口）",
+      "ticket": "免费登山",
+      "studentPolicy": {
+        "status": "free",
+        "label": "📸 俯瞰101烟火经典机位",
+        "detail": "摄影党首选，但跨年当天六巨石机位极抢手，通常下午就需上山占座"
+      },
+      "rating": 4.6,
+      "reviews": {
+        "pros": [
+          "仅需爬约20-30分钟石阶就能俯瞰整个台北盆地与101全景",
+          "日落蓝调时刻到华灯初上景色绝美"
+        ],
+        "pitfall": "石阶较陡、跨年夜山上风大寒冷，务必带防风羽绒服、水与手电筒。"
+      },
+      "coverGradient": "linear-gradient(135deg, #1E3A8A 0%, #3B82F6 100%)",
+      "emoji": "⛰️"
+    },
+    {
+      "id": "spot-12",
+      "day": 3,
+      "order": 5,
+      "name": "四四南村",
+      "category": "跨年",
+      "lat": 25.0315,
+      "lng": 121.5619,
+      "placeId": "ChIJKbvNcgurQjQRipN6qlqqDdY",
+      "address": "110 台湾臺北市信義區景新里松勤街52號",
+      "hours": "户外全天开放（展馆 09:00–17:00，周一休）",
+      "ticket": "免费入园",
+      "studentPolicy": {
+        "status": "free",
+        "label": "🌿 免爬山跨年烟火草坪",
+        "detail": "不想爬象山的最佳平替！紧邻台北101，坐在草坡上抬头就能看完整烟火"
+      },
+      "rating": 4.3,
+      "reviews": {
+        "pros": [
+          "复古低矮眷村红砖屋与摩天101同框，对比感极强",
+          "周边有好丘贝果与独立文创市集，白天晚上都好逛"
+        ],
+        "pitfall": "跨年夜草坪视野好，但也建议提前1-2小时到场找顺风向位置（避开烟雾）。"
+      },
+      "coverGradient": "linear-gradient(135deg, #059669 0%, #34D399 100%)",
+      "emoji": "🏡"
+    },
+    {
+      "id": "spot-13",
+      "day": 4,
+      "order": 1,
+      "name": "华山1914文创园区",
+      "category": "老街",
+      "lat": 25.0441,
+      "lng": 121.5294,
+      "placeId": "ChIJbSTgI2WpQjQRcVwWB2cnyfE",
+      "address": "100 台湾臺北市中正區梅花里八德路一段1號",
+      "hours": "户外全天开放（商店/展览多为 11:00–21:00）",
+      "ticket": "园区免费（特展另行购票）",
+      "studentPolicy": {
+        "status": "free",
+        "label": "🎨 免费逛园 · 元旦手作市集",
+        "detail": "跨年熬夜睡到自然醒后来这里晒太阳喝咖啡最舒服，离高铁台北站仅1站捷运"
+      },
+      "rating": 4.5,
+      "reviews": {
+        "pros": [
+          "百年老酒厂红砖建筑配藤蔓，拍照氛围感极佳",
+          "经常有独立设计市集、快闪店与高质量艺术特展"
+        ],
+        "pitfall": "部分热门IP特展现场排队较长，元旦下午咖啡厅座位较紧俏。"
+      },
+      "coverGradient": "linear-gradient(135deg, #B45309 0%, #D97706 100%)",
+      "emoji": "🧱"
+    },
+    {
+      "id": "spot-14",
+      "day": 4,
+      "order": 2,
+      "name": "逢甲夜市",
+      "category": "夜市",
+      "lat": 24.1788,
+      "lng": 120.6467,
+      "placeId": "ChIJK4W2WSIWaTQROebP2ugIGg8",
+      "address": "407 台湾臺中市西屯區文華路",
+      "hours": "每日 16:00–01:00",
+      "ticket": "免费入场 · 人均 NT$250 管饱",
+      "studentPolicy": {
+        "status": "free",
+        "label": "🎓 大学商圈 · 创意小吃发源地",
+        "detail": "紧邻逢甲大学，物价对学生友好，大肠包小肠、明伦蛋饼、地瓜球必试"
+      },
+      "rating": 4.3,
+      "reviews": {
+        "pros": [
+          "中台湾人气最旺夜市，小吃创新度高且周边服饰潮牌店多",
+          "营业到凌晨，高铁晚到台中也能尽情吃"
+        ],
+        "pitfall": "范围大容易迷路，热门明伦蛋饼和官芝霖大肠包小肠常需排队。"
+      },
+      "coverGradient": "linear-gradient(135deg, #C2410C 0%, #FB923C 100%)",
+      "emoji": "🌭"
+    },
+    {
+      "id": "spot-15",
+      "day": 5,
+      "order": 1,
+      "name": "日月潭·水社码头",
+      "category": "必去",
+      "lat": 23.8655,
+      "lng": 120.9102,
+      "placeId": "ChIJBQDuduDVaDQRKKUSU_2mF-w",
+      "address": "555 台湾南投縣魚池鄉水社碼頭",
+      "hours": "全天开放（游船营运约 09:00–17:00）",
+      "ticket": "湖区免费（环湖船票约 NT$300 / 租车约 NT$150–300）",
+      "studentPolicy": {
+        "status": "online_deal",
+        "label": "🎫 台湾好行套票更划算",
+        "detail": "从台中高铁站买“台湾好行日月潭套票”（含往返客运+游船+缆车/租车折价）比单买省30%"
+      },
+      "rating": 4.6,
+      "reviews": {
+        "pros": [
+          "清晨薄雾笼罩湖面如水墨画，强烈建议住一晚感受晨昏",
+          "水社码头交通、租自行车、寄放行李与搭船最集中"
+        ],
+        "pitfall": "码头边拉客船票价格不一，提前线上买好电子船票最省心。"
+      },
+      "coverGradient": "linear-gradient(135deg, #0369A1 0%, #0EA5E9 100%)",
+      "emoji": "🛶"
+    },
+    {
+      "id": "spot-16",
+      "day": 5,
+      "order": 2,
+      "name": "向山游客中心",
+      "category": "自然",
+      "lat": 23.8515,
+      "lng": 120.9021,
+      "placeId": "ChIJK0mpEA7WaDQRmEyDE50nThc",
+      "address": "555 台湾南投縣魚池鄉水社村中山路599號",
+      "hours": "每日 09:00–17:00",
+      "ticket": "免费参观",
+      "studentPolicy": {
+        "status": "free",
+        "label": "🚲 全球最美水上自行车道",
+        "detail": "从水社租单车骑行约20分钟即达，全程平缓临水，新手也能轻松驾驭"
+      },
+      "rating": 4.6,
+      "reviews": {
+        "pros": [
+          "日本建筑大师团纪彦设计的清水模建筑，无边际水池与湖面相连",
+          "馆内惠荪咖啡视野绝佳，骑累了喝杯红茶配茶点极惬意"
+        ],
+        "pitfall": "周末下午水上自行车道人车较多，建议上午骑行光线更通透。"
+      },
+      "coverGradient": "linear-gradient(135deg, #0284C7 0%, #06B6D4 100%)",
+      "emoji": "🏞️"
+    },
+    {
+      "id": "spot-17",
+      "day": 5,
+      "order": 3,
+      "name": "伊达邵商店街",
+      "category": "老街",
+      "lat": 23.8482,
+      "lng": 120.9309,
+      "placeId": "ChIJq6qqqt7VaDQRQX9e-_t2NYg",
+      "address": "555 台湾南投縣魚池鄉日月村義勇街",
+      "hours": "多为 10:00–20:00（傍晚后陆续打烊）",
+      "ticket": "免费逛吃",
+      "studentPolicy": {
+        "status": "free",
+        "label": "🍵 邵族风味 · 红玉红茶必喝",
+        "detail": "台茶18号（红玉红茶）、烤小米麻糬、山猪肉刈包集中在此，价格透明"
+      },
+      "rating": 4.4,
+      "reviews": {
+        "pros": [
+          "乘船上岸就是美食街，饭饭鸡翅与现泡红茶口碑极佳",
+          "步行可达日月潭缆车站，顺路高空俯瞰湖景"
+        ],
+        "pitfall": "末班回水社的游船通常在17:00左右，注意别错过船班（错过只能搭环湖公车）。"
+      },
+      "coverGradient": "linear-gradient(135deg, #0D9488 0%, #2DD4BF 100%)",
+      "emoji": "🍡"
+    },
+    {
+      "id": "spot-18",
+      "day": 6,
+      "order": 1,
+      "name": "阿里山国家森林游乐区",
+      "category": "必去",
+      "lat": 23.5105,
+      "lng": 120.8037,
+      "placeId": "ChIJOxUmrCDcbjQR1L87oFz49_8",
+      "address": "605 台湾嘉義縣阿里山鄉中正村東59號",
+      "hours": "24小时入园（祝山观日小火车约 05:00–06:00 发车）",
+      "ticket": "全票 NT$300 / 搭公车或线上优惠约 NT$150–200",
+      "studentPolicy": {
+        "status": "local_only",
+        "label": "⚠️ 半票多限本地/指定资格",
+        "detail": "全票NT$300，搭大众运输或线上购套票常享优惠价NT$150-200；祝山观日小火车需提前买票"
+      },
+      "rating": 4.7,
+      "reviews": {
+        "pros": [
+          "千年红桧巨木群栈道空气极纯净，云海、日出、森林小火车三绝",
+          "下午先走姐妹潭与受镇宫，次日清晨追日出节奏最稳"
+        ],
+        "pitfall": "1月清晨看日出气温可降至0–5℃，务必带羽绒服、帽子与暖宝宝；园区住宿极抢手需提前订。"
+      },
+      "coverGradient": "linear-gradient(135deg, #166534 0%, #22C55E 100%)",
+      "emoji": "🌲"
+    },
+    {
+      "id": "spot-19",
+      "day": 7,
+      "order": 1,
+      "name": "桧意森活村",
+      "category": "老街",
+      "lat": 23.4856,
+      "lng": 120.4545,
+      "placeId": "ChIJOb09b8uVbjQRigoLMNW9rpE",
+      "address": "600 台湾嘉義市東區林森里共和路356巷3號",
+      "hours": "每日 10:00–18:00",
+      "ticket": "免费入园",
+      "studentPolicy": {
+        "status": "free",
+        "label": "🪵 免费日式桧木建筑群",
+        "detail": "从阿里山下山后歇脚喝高山手冲咖啡的绝佳慢节奏景点，人少好拍"
+      },
+      "rating": 4.4,
+      "reviews": {
+        "pros": [
+          "保留近30栋完整日式桧木宿舍群，空气中透着淡淡木香",
+          "汇集阿里山精品咖啡、独立文创与福义轩等嘉义伴手礼"
+        ],
+        "pitfall": "18:00 商店准时打烊，下山后建议下午3-4点前抵达。"
+      },
+      "coverGradient": "linear-gradient(135deg, #92400E 0%, #D97706 100%)",
+      "emoji": "⛩️"
+    },
+    {
+      "id": "spot-20",
+      "day": 7,
+      "order": 2,
+      "name": "嘉义文化路夜市",
+      "category": "夜市",
+      "lat": 23.4796,
+      "lng": 120.4498,
+      "placeId": "ChIJOb9FZtKVbjQR_BRx7_pZiVU",
+      "address": "600 台湾嘉義市西區文化路",
+      "hours": "每日约 17:00–00:00（部分老店白天即营业）",
+      "ticket": "免费入场 · 物价超亲民",
+      "studentPolicy": {
+        "status": "free",
+        "label": "🍚 本地人私藏 · 零观光套路",
+        "detail": "必吃火鸡肉饭、林聪明沙锅鱼头、御香屋葡萄柚绿茶、阿娥豆浆豆花"
+      },
+      "rating": 4.4,
+      "reviews": {
+        "pros": [
+          "被台湾本地人公认为性价比最高、纯拼美味的宝藏夜市",
+          "夜晚封街步行，烟火气浓郁，体验真实在地生活满分"
+        ],
+        "pitfall": "林聪明沙锅鱼头与御香屋排队极长，建议一到先抽号再去逛别摊。"
+      },
+      "coverGradient": "linear-gradient(135deg, #BE185D 0%, #F43F5E 100%)",
+      "emoji": "🍲"
+    },
+    {
+      "id": "spot-21",
+      "day": 8,
+      "order": 1,
+      "name": "台南神农街",
+      "category": "老街",
+      "lat": 22.9977,
+      "lng": 120.1965,
+      "placeId": "ChIJqctagGZ2bjQRGlAjSFrC5hE",
+      "address": "700 台湾臺南市中西區神農街",
+      "hours": "全天开放（小店多为 13:00–22:00）",
+      "ticket": "免费游览",
+      "studentPolicy": {
+        "status": "free",
+        "label": "🍜 可选快闪 · 台湾美食之都",
+        "detail": "嘉义搭台铁/高铁仅半小时即达，顺路吃温体牛肉汤、虾仁饭与鳝鱼意面"
+      },
+      "rating": 4.4,
+      "reviews": {
+        "pros": [
+          "清代老宅木窗与灯笼保留完好，藏着许多独立手作与老屋咖啡",
+          "周边国华街、海安路步行可达，美食密度全台湾第一"
+        ],
+        "pitfall": "若体力偏累可直接从嘉义搭高铁返台北，不必硬赶台南。"
+      },
+      "coverGradient": "linear-gradient(135deg, #7E22CE 0%, #A855F7 100%)",
+      "emoji": "🏮"
+    },
+    {
+      "id": "spot-22",
+      "day": 8,
+      "order": 2,
+      "name": "迪化街 & 大稻埕码头",
+      "category": "老街",
+      "lat": 25.0566,
+      "lng": 121.5096,
+      "placeId": "ChIJeXELiROpQjQR1REJMdOO8Xo",
+      "address": "103 台湾臺北市大同區迪化街一段 / 民生西路底五號水門",
+      "hours": "迪化街 10:00–19:00 · 码头货柜市集 16:00–22:00",
+      "ticket": "免费入场",
+      "studentPolicy": {
+        "status": "free",
+        "label": "🎁 伴手礼采购 + 河畔微醺",
+        "detail": "1月初临近春节年货气氛渐浓，买高山茶、果干、牛轧糖最地道，傍晚步行去河边吹风"
+      },
+      "rating": 4.5,
+      "reviews": {
+        "pros": [
+          "巴洛克洋楼与老茶行、新派咖啡馆奇妙共生，极具台北底蕴",
+          "大稻埕码头货柜市集灯光倒映淡水河，是台北年轻人下班日常"
+        ],
+        "pitfall": "货柜市集餐饮单价略高于传统夜市，适合点杯饮品看景聊天。"
+      },
+      "coverGradient": "linear-gradient(135deg, #4338CA 0%, #6366F1 100%)",
+      "emoji": "🍻"
+    },
+    {
+      "id": "spot-23",
+      "day": 8,
+      "order": 3,
+      "name": "饶河街观光夜市",
+      "category": "夜市",
+      "lat": 25.0509,
+      "lng": 121.5775,
+      "placeId": "ChIJg6W0DZyrQjQR9vZdgYMRoj0",
+      "address": "105 台湾臺北市松山區慈祐里饒河街",
+      "hours": "每日 17:00–23:00",
+      "ticket": "免费入场",
+      "studentPolicy": {
+        "status": "free",
+        "label": "🔥 旅程收官夜市 · 捷运直达",
+        "detail": "捷运松山站5号口出站即见金碧辉煌慈祐宫牌楼，回酒店整理行李超顺路"
+      },
+      "rating": 4.4,
+      "reviews": {
+        "pros": [
+          "入口福州世祖胡椒饼外酥里嫩必吃，药炖排骨与臭豆腐也很出色",
+          "动线笔直不绕路，作为台湾最后一晚收官记忆点拉满"
+        ],
+        "pitfall": "胡椒饼摊位永远在排队，但出炉速度很快，通常等10分钟内能买到。"
+      },
+      "coverGradient": "linear-gradient(135deg, #DC2626 0%, #F97316 100%)",
+      "emoji": "🥟"
+    }
+  ]
+}
