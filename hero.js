@@ -14,11 +14,59 @@ function initOnboarding() {
   let generation = 0;
   let closeTimer;
   const frameTime = 6700;
+  const durationOptions = document.getElementById('hero-durations');
+  const customPanel = document.getElementById('hero-custom-days');
+  const customInput = document.getElementById('hero-duration-value');
+  const minus = document.getElementById('hero-duration-minus');
+  const plus = document.getElementById('hero-duration-plus');
+  const description = document.getElementById('hero-duration-description');
+  let customDays = DEFAULT_CUSTOM_DAYS;
   const options = (name, choices) => Object.entries(choices).map(([value, label]) =>
     `<label><input type="radio" name="${name}" value="${value}" /><span>${label}</span></label>`
   ).join('');
-  document.getElementById('hero-durations').innerHTML = options('duration', ROUTE_NAMES);
+  durationOptions.innerHTML = options('duration', { ...ROUTE_NAMES, custom: '自定义天数' });
   document.getElementById('hero-styles').innerHTML = options('style', TRAVEL_STYLES);
+
+  function updateDurationDisplay() {
+    const custom = form.elements.duration.value === 'custom';
+    customPanel.hidden = !custom;
+    const value = clampTripDays(customInput.value, customDays);
+    durationOptions.querySelector('input[value="custom"] + span').textContent = custom ? `自定义 · ${value}天` : '自定义天数';
+    description.textContent = `${tripDurationLabel(value)} · ${routeDurationDescription(value)}`;
+    minus.disabled = value <= MIN_TRIP_DAYS;
+    plus.disabled = value >= MAX_TRIP_DAYS;
+  }
+
+  function preferenceValues() {
+    return {
+      duration: form.elements.duration.value === 'custom' ? customDays : Number(form.elements.duration.value),
+      style: form.elements.style.value,
+      nickname: document.getElementById('trip-nickname').value,
+      departureDate: document.getElementById('departure-date').value,
+    };
+  }
+
+  function commitCustomDays(value) {
+    customDays = clampTripDays(value, customDays);
+    customInput.value = String(customDays);
+    updateDurationDisplay();
+    if (form.elements.duration.value === 'custom') applyPreferences(preferenceValues(), false);
+  }
+  durationOptions.addEventListener('change', () => {
+    updateDurationDisplay();
+    if (form.elements.duration.value === 'custom') commitCustomDays(customInput.value);
+    else applyPreferences(preferenceValues(), false);
+  });
+  customInput.addEventListener('input', updateDurationDisplay);
+  customInput.addEventListener('change', () => commitCustomDays(customInput.value));
+  customInput.addEventListener('keydown', event => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      commitCustomDays(customInput.value);
+    }
+  });
+  minus.addEventListener('click', () => commitCustomDays(clampTripDays(customInput.value, customDays) - 1));
+  plus.addEventListener('click', () => commitCustomDays(clampTripDays(customInput.value, customDays) + 1));
 
   function schedule() {
     clearTimeout(timer);
@@ -79,10 +127,14 @@ function initOnboarding() {
   function open() {
     clearTimeout(closeTimer);
     dialog.classList.remove('hero-closing');
-    form.elements.duration.value = planner.duration;
+    const preset = isPresetDuration(planner.duration);
+    if (!preset) customDays = planner.duration;
+    customInput.value = String(customDays);
+    form.elements.duration.value = preset ? String(planner.duration) : 'custom';
     form.elements.style.value = planner.style;
     document.getElementById('trip-nickname').value = planner.nickname;
     document.getElementById('departure-date').value = planner.departureDate;
+    updateDurationDisplay();
     if (!dialog.open) dialog.showModal();
     loadSlides().then(() => display(active));
     showVideo();
@@ -120,11 +172,11 @@ function initOnboarding() {
   });
   form.addEventListener('submit', event => {
     event.preventDefault();
-    applyPreferences({
-      duration: Number(form.elements.duration.value), style: form.elements.style.value,
-      nickname: document.getElementById('trip-nickname').value,
-      departureDate: document.getElementById('departure-date').value,
-    });
+    if (form.elements.duration.value === 'custom') {
+      customDays = clampTripDays(customInput.value, customDays);
+      customInput.value = String(customDays);
+    }
+    applyPreferences(preferenceValues());
     close();
   });
   function skip() {

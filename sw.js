@@ -1,9 +1,9 @@
 // Bump this version when changing the offline shell.
 const cachePrefix = `taiwan-trip:${self.registration.scope}:`;
-const cacheName = `${cachePrefix}v2.3`;
+const cacheName = `${cachePrefix}v2.4-xhs-board-2`;
 const shellFiles = [
-  'index.html', 'app.js', 'live-data.js', 'plan-tools.js', 'travel-board.js', 'hero.js', 'diy.js',
-  'spots.json', 'board.json', 'assets/site.css',
+  'index.html', 'app.js', 'live-data.js', 'transit.js', 'plan-tools.js', 'travel-board.js', 'hero.js', 'diy.js',
+  'spots.json', 'board.json', 'transit.json', 'assets/site.css',
   'assets/leaflet/leaflet.css', 'assets/leaflet/leaflet.js', 'assets/leaflet/images/layers.png',
   'assets/leaflet/images/layers-2x.png',
   'assets/hero/credits.json', 'assets/hero/taipei.jpg', 'assets/hero/jiufen.jpg',

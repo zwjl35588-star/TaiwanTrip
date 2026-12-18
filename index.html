@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>台湾互动攻略地图 · V2.3 免费动态数据增强版</title>
-  <meta name="description" content="定制台湾西线路线、分享行程海报，查看沿线天气、实时汇率和行程当天的日出日落。" />
-  <meta property="og:title" content="台湾互动攻略地图 · V2.3 免费动态数据增强版" />
+  <title>台湾互动攻略地图 · V2.4 交通与包车决策版</title>
+  <meta name="description" content="定制台湾西线路线、分享行程海报，查看沿线天气、实时汇率、日出日落与城际换乘和包车比价。" />
+  <meta property="og:title" content="台湾互动攻略地图 · V2.4 交通与包车决策版" />
   <meta property="og:description" content="按旅行方式定制台湾西线路线，DIY 排期，生成你的专属计划单。" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://zwjl35588-star.github.io/TaiwanTrip/" />
@@ -14,7 +14,7 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="傍晚的台北101与城市天际线，台湾互动攻略地图封面" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="台湾互动攻略地图 · V2.3 免费动态数据增强版" />
+  <meta name="twitter:title" content="台湾互动攻略地图 · V2.4 交通与包车决策版" />
   <meta name="twitter:description" content="按旅行方式定制台湾西线路线，DIY 排期，生成你的专属计划单。" />
   <meta name="twitter:image" content="https://zwjl35588-star.github.io/TaiwanTrip/assets/og-cover.jpg" />
   <link rel="stylesheet" href="./assets/leaflet/leaflet.css" />
@@ -28,6 +28,7 @@
   <script defer src="./hero.js"></script>
   <script defer src="./diy.js"></script>
   <script defer src="./live-data.js"></script>
+  <script defer src="./transit.js"></script>
   <script defer src="./app.js"></script>
 </head>
 <body class="min-h-screen flex flex-col lg:h-screen lg:overflow-hidden">
@@ -149,10 +150,10 @@
       <div id="spots-list" class="flex-1 overflow-y-auto custom-scroll p-3 space-y-3">
         <div id="spot-groups" class="space-y-3"></div>
         <aside id="beta-feedback" class="feedback-card" hidden>
-          <h2 class="text-xs font-semibold text-notionText">✨ V2.3 自由定制公测</h2>
+          <h2 class="text-xs font-semibold text-notionText">✨ V2.4 自由定制公测</h2>
           <p class="text-xs text-notionMuted leading-relaxed mt-1">想要实拍实景图、可编辑 Notion 模板，或日本、马来西亚同款路线？欢迎回到小红书评论区留言告诉我！</p>
           <div class="feedback-actions">
-            <a id="xhs-feedback-link" class="feedback-link" target="_blank" rel="noopener noreferrer" hidden>📕 去小红书留言 / 催更新路线 →</a>
+            <a id="xhs-feedback-link" data-xhs-post class="feedback-link" target="_blank" rel="noopener noreferrer" title="前往小红书攻略帖评论区联系作者 / 留言反馈" hidden>📕 去小红书留言 / 催更新路线 →</a>
           </div>
         </aside>
       </div>
@@ -173,8 +174,14 @@
       <button id="btn-close-toolbox" type="button" aria-label="关闭工具箱" class="w-8 h-8 rounded-lg hover:bg-[#ECECE8] flex items-center justify-center text-notionMuted hover:text-notionText transition cursor-pointer">✕</button>
     </div>
 
+    <div class="toolbox-tabs" role="group" aria-label="工具箱分类">
+      <button type="button" data-toolbox-tab="live" aria-pressed="true" aria-controls="toolbox-live-panel">💱 汇率与天气</button>
+      <button type="button" data-toolbox-tab="transit" aria-pressed="false" aria-controls="transit-quick-panel">🚆 交通与包车比价</button>
+      <button type="button" data-toolbox-tab="checklist" aria-pressed="false" aria-controls="toolbox-checklist-panel">📋 入台证与订票</button>
+    </div>
     <!-- 弹窗内容 -->
-    <div class="p-4 sm:p-5 min-h-0 overflow-y-auto custom-scroll space-y-5">
+    <div class="toolbox-content p-4 sm:p-5 min-h-0 overflow-y-auto custom-scroll">
+      <div id="toolbox-live-panel" class="space-y-5">
       <section aria-labelledby="taipei-clock-title" class="toolbox-section taipei-time">
         <div class="live-section-heading">
           <h3 id="taipei-clock-title" class="text-sm font-semibold">台北实时时间 <span>UTC+8</span></h3>
@@ -206,6 +213,39 @@
         <p id="weather-tip" class="weather-tip" hidden></p>
       </section>
 
+      </div>
+      <div id="transit-quick-panel" hidden>
+        <div class="transit-view-switch" role="group" aria-label="交通查询方式">
+          <button type="button" data-transit-view="ledger" aria-pressed="true" aria-controls="transit-ledger-view">当前行程总账</button>
+          <button type="button" data-transit-view="quick" aria-pressed="false" aria-controls="transit-quick-view">单程快查</button>
+        </div>
+        <div class="transit-shared-controls">
+          <label class="transit-shared-people">同行人数<select id="transit-quick-people"></select></label>
+          <label id="transit-shared-luggage" hidden>
+            <input type="checkbox" data-transit-luggage /> 4人带大行李切7座
+          </label>
+        </div>
+        <p id="transit-luggage-hint" class="transit-shared-hint" hidden>4 人携带 3–4 个大箱时，建议选 7/9 座并确认后备箱空间。</p>
+        <div id="transit-ledger-view">
+          <div id="transit-ledger-total"></div>
+          <details id="transit-ledger-details" hidden>
+            <summary id="transit-ledger-summary"></summary>
+            <div class="transit-ledger-edit">
+              <button id="transit-ledger-reset" type="button">恢复推荐</button>
+            </div>
+            <div id="transit-ledger-rows"></div>
+          </details>
+        </div>
+        <div id="transit-quick-view" hidden>
+          <div class="transit-quick-controls">
+            <label>出发地<select id="transit-quick-from"></select></label>
+            <button type="button" id="transit-quick-swap" aria-label="互换出发地与目的地">⇄</button>
+            <label>目的地<select id="transit-quick-to"></select></label>
+          </div>
+          <div id="transit-quick-result" class="transit-result"></div>
+        </div>
+      </div>
+      <div id="toolbox-checklist-panel" class="space-y-5" hidden>
       <!-- 第三类入台证 Checklist -->
       <section class="toolbox-section" aria-labelledby="checklist-title">
         <div class="flex flex-wrap items-center justify-between gap-1.5">
@@ -221,6 +261,23 @@
       <div>
         <h3 class="text-xs font-bold uppercase tracking-wider text-notionMuted mb-2.5">常用官方订票与实时查询直达</h3>
         <div id="toolbox-links" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        <details id="rail-station-reference" class="rail-station-reference" hidden>
+          <summary>🚉 常用台铁代码 &amp; 高铁站名速查</summary>
+          <div class="rail-reference-content">
+            <section aria-labelledby="tra-reference-title">
+              <h4 id="tra-reference-title">台铁 4 位代码 <span>点击复制，官网直接输数字</span></h4>
+              <div id="tra-reference-codes" class="rail-code-grid"></div>
+            </section>
+            <section aria-labelledby="hsr-reference-title">
+              <h4 id="hsr-reference-title">台湾高铁全线 12 站 <span>官网下拉点选，无需代码</span></h4>
+              <p id="hsr-reference-names" class="hsr-reference-names"></p>
+            </section>
+            <div class="rail-reference-sources">
+              <a id="tra-reference-source" target="_blank" rel="noopener noreferrer">台铁官方代码表 ↗</a>
+              <a id="hsr-reference-source" target="_blank" rel="noopener noreferrer">高铁官方转乘指南 ↗</a>
+            </div>
+          </div>
+        </details>
       </div>
       <div class="border-t border-notionBorder pt-3">
         <button id="btn-request-plan-reset" type="button" aria-controls="plan-reset-confirmation" aria-expanded="false" class="text-xs font-semibold text-red-700 hover:underline">重置本地打卡与备注</button>
@@ -232,6 +289,21 @@
           </div>
         </div>
       </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="transit-modal" class="toolbox-dialog transit-dialog" aria-labelledby="transit-dialog-title">
+    <header class="travel-dialog-header">
+      <h2 id="transit-dialog-title">城际交通与包车比价</h2>
+      <button type="button" id="btn-close-transit" aria-label="关闭交通比价">✕</button>
+    </header>
+    <div class="transit-people-panel">
+      <h3>同行人数</h3>
+      <div class="transit-people" role="group" aria-label="同行人数"></div>
+    </div>
+    <div class="transit-dialog-content custom-scroll">
+      <div id="transit-modal-result" class="transit-result"></div>
     </div>
   </dialog>
 
@@ -244,7 +316,18 @@
       <form id="hero-form" class="hero-panel">
         <p>海外留学生交互式路线引擎</p>
         <h2 id="onboarding-title">定制你的台湾西线之旅</h2>
-        <fieldset><legend>旅行天数</legend><div id="hero-durations" class="hero-options"></div></fieldset>
+        <fieldset><legend>旅行天数</legend>
+          <div id="hero-durations" class="hero-options"></div>
+          <div id="hero-custom-days" class="hero-custom-days" hidden>
+            <div class="hero-duration-stepper" role="group" aria-label="自定义旅行天数">
+              <button type="button" id="hero-duration-minus" aria-label="减少一天">−</button>
+              <input id="hero-duration-value" type="number" inputmode="numeric" min="2" max="14" step="1" value="8" aria-label="旅行天数（2 至 14 天）" />
+              <button type="button" id="hero-duration-plus" aria-label="增加一天">+</button>
+              <span>天</span>
+            </div>
+            <p id="hero-duration-description" aria-live="polite"></p>
+          </div>
+        </fieldset>
         <fieldset><legend>期望的旅行方式</legend><div id="hero-styles" class="hero-options"></div></fieldset>
         <div class="hero-fields">
           <label><span>出发日期 · 选填</span><input id="departure-date" type="date" /></label>
@@ -279,6 +362,11 @@
           <label class="planner-field"><span>排入</span><select id="diy-private-day"></select></label>
           <button type="submit" class="planner-primary">加入</button>
         </form>
+        <div class="diy-day-controls" aria-label="调整行程天数">
+          <span id="diy-duration-label"></span>
+          <button type="button" id="diy-add-day-slot">＋ 加一天</button>
+          <button type="button" id="diy-remove-day-slot">移除末日</button>
+        </div>
         <div id="diy-days"></div>
       </section>
     </div>
@@ -297,18 +385,10 @@
   <dialog id="travel-board-modal" class="toolbox-dialog travel-dialog" aria-labelledby="travel-board-title">
     <header class="travel-dialog-header"><h2 id="travel-board-title">📌 留学生打卡 &amp; 避雷墙</h2><button type="button" data-close-dialog aria-label="关闭公告板">✕</button></header>
     <div class="travel-dialog-body custom-scroll">
-      <button id="btn-board-submit" type="button" class="planner-primary">＋ 投稿我的避雷 / 打卡</button>
-      <form id="board-submission" class="planner-disclosure" hidden>
-        <div class="board-form-fields">
-          <label class="planner-field"><span>关联景点</span><select id="board-spot" required></select></label>
-          <label class="planner-field"><span>标签</span><select id="board-tag" required></select></label>
-        </div>
-        <label class="planner-field"><span>昵称</span><input id="board-author" maxlength="24" placeholder="你的昵称" required /></label>
-        <label class="planner-field"><span>实测体验（100 字内）</span><textarea id="board-content" rows="3" maxlength="100" required placeholder="写一条同学们用得上的实测经验…"></textarea></label>
-        <button type="submit" class="planner-primary">保存本地投稿</button>
-      </form>
+      <a id="btn-board-submit" data-xhs-post class="planner-primary" target="_blank" rel="noopener noreferrer" hidden>💬 去小红书评论区投稿避雷 / 打卡 ↗</a>
+      <p class="text-xs text-notionMuted leading-relaxed">公开贴士由编辑部整理自小红书评论区投稿，精选实测与避雷将署名收录上墙。</p>
       <div id="board-filters" class="travel-actions" role="group" aria-label="筛选贴士"></div>
-      <p id="board-status" class="text-xs text-notionMuted" role="status">正在加载贴士…</p>
+      <p id="board-status" class="text-xs text-notionMuted" role="status" hidden></p>
       <div id="board-entries"></div>
     </div>
   </dialog>

@@ -1,0 +1,1075 @@
+{
+  "updated": "2026-12-18",
+  "zones": {
+    "taoyuan": {
+      "name": "桃园",
+      "station": "桃园国际机场",
+      "lat": 25.0797,
+      "lng": 121.2342,
+      "spotIds": [
+        "spot-1",
+        "spot-2"
+      ]
+    },
+    "taipei": {
+      "name": "台北",
+      "station": "台铁 1000-臺北／高铁「台北」",
+      "lat": 25.0478,
+      "lng": 121.517,
+      "spotIds": [
+        "spot-3",
+        "spot-4",
+        "spot-5",
+        "spot-6",
+        "spot-7",
+        "spot-10",
+        "spot-11",
+        "spot-12",
+        "spot-13",
+        "spot-22",
+        "spot-23"
+      ]
+    },
+    "jiufen": {
+      "name": "九份／十分",
+      "station": "九份老街",
+      "lat": 25.1099,
+      "lng": 121.8452,
+      "spotIds": [
+        "spot-8",
+        "spot-9"
+      ]
+    },
+    "taichung": {
+      "name": "台中",
+      "station": "台铁 3300-臺中",
+      "lat": 24.137,
+      "lng": 120.686,
+      "spotIds": [
+        "spot-14"
+      ]
+    },
+    "sun_moon_lake": {
+      "name": "日月潭",
+      "station": "日月潭水社码头",
+      "lat": 23.8655,
+      "lng": 120.9102,
+      "spotIds": [
+        "spot-15",
+        "spot-16",
+        "spot-17"
+      ]
+    },
+    "alishan": {
+      "name": "阿里山",
+      "station": "阿里山转运站",
+      "lat": 23.5105,
+      "lng": 120.8037,
+      "spotIds": [
+        "spot-18"
+      ]
+    },
+    "chiayi": {
+      "name": "嘉义",
+      "station": "台铁 4080-嘉義",
+      "lat": 23.479,
+      "lng": 120.441,
+      "spotIds": [
+        "spot-19",
+        "spot-20"
+      ]
+    },
+    "tainan": {
+      "name": "台南",
+      "station": "台铁 4220-臺南",
+      "lat": 22.998,
+      "lng": 120.212,
+      "spotIds": [
+        "spot-21"
+      ]
+    }
+  },
+  "corridors": [
+    {
+      "to": "taipei",
+      "distanceKm": 40,
+      "durationText": "35–60 分钟",
+      "publicOptions": [
+        {
+          "name": "机场捷运直达",
+          "tag": "便捷首选",
+          "durationText": "约 35 分钟",
+          "fare": 160,
+          "steps": [
+            {
+              "mode": "机场捷运直达车",
+              "fromStop": "桃园机场 A12／A13",
+              "toStop": "机捷 A1（台北车站）",
+              "detail": "约 NT$160，按航站搭车"
+            }
+          ],
+          "tickets": "机捷可使用悠游卡或在车站售票机购票。",
+          "tips": "八德夜市不在机场站旁，若从八德出发须先接驳。末班车以官网为准。",
+          "links": [
+            {
+              "label": "桃园机场捷运",
+              "url": "https://www.tymetro.com.tw/"
+            }
+          ]
+        }
+      ],
+      "charter": {
+        "durationText": "约 45–70 分钟",
+        "seats5": [
+          1100,
+          1400
+        ],
+        "seats7": [
+          1500,
+          1800
+        ],
+        "channels": "Klook、KKday、Trip.com 或酒店代订，选择合法营运车辆，确认司机费、过路费、行李、车型和取消条件。"
+      },
+      "mountainHardship": false,
+      "from": "taoyuan"
+    },
+    {
+      "to": "jiufen",
+      "distanceKm": 40,
+      "durationText": "1–1.2 小时",
+      "publicOptions": [
+        {
+          "name": "965／1062 公车直达",
+          "tag": "少换乘",
+          "durationText": "1–1.2 小时",
+          "fare": 98,
+          "fareText": "90–105",
+          "steps": [
+            {
+              "mode": "965／1062 公车",
+              "fromStop": "台北（西门／忠孝复兴）",
+              "toStop": "九份老街",
+              "detail": "依实际车站选择相应路线"
+            }
+          ],
+          "tickets": "上车按规定刷悠游卡，留足车资。",
+          "tips": "周末易塞车，回程先查末班。十分（台铁 7332-十分）须另换平溪线。",
+          "links": [
+            {
+              "label": "公路客运即时动态",
+              "url": "https://www.taiwanbus.tw/"
+            }
+          ]
+        },
+        {
+          "name": "台铁＋瑞芳公车",
+          "tag": "铁路备选",
+          "durationText": "约 1.5 小时",
+          "fare": 100,
+          "steps": [
+            {
+              "mode": "台铁",
+              "fromStop": "1000-臺北",
+              "toStop": "7360-瑞芳",
+              "detail": ""
+            },
+            {
+              "mode": "瑞芳接驳公车",
+              "fromStop": "台铁 7360-瑞芳（站外公车）",
+              "toStop": "九份老街",
+              "detail": ""
+            }
+          ],
+          "tickets": "台铁官网、App 或车站窗口购票，自强号建议提前订座。 接驳刷悠游卡。 台铁官网订票直接输入 4 位车站代码最快，避免繁简体「臺/台」搜不到。",
+          "tips": "若从 7332-十分 出发，先搭平溪线到 7360-瑞芳。",
+          "links": [
+            {
+              "label": "台铁官方订票",
+              "url": "https://www.railway.gov.tw/"
+            },
+            {
+              "label": "公路客运即时动态",
+              "url": "https://www.taiwanbus.tw/"
+            }
+          ]
+        }
+      ],
+      "charter": {
+        "durationText": "约 45–75 分钟",
+        "seats5": [
+          1200,
+          1600
+        ],
+        "seats7": [
+          1600,
+          2000
+        ],
+        "channels": "Klook、KKday、Trip.com 或酒店代订，选择合法营运车辆，确认司机费、过路费、行李、车型和取消条件。",
+        "note": "若顺玩十分＋九份半日，通常 NT$3,500–4,500 起，按车型和停留时数询价。"
+      },
+      "mountainHardship": false,
+      "from": "taipei"
+    },
+    {
+      "to": "taichung",
+      "distanceKm": 165,
+      "durationText": "50–60 分钟",
+      "publicOptions": [
+        {
+          "name": "台湾高铁",
+          "tag": "快速首选",
+          "durationText": "50–60 分钟",
+          "fare": 700,
+          "steps": [
+            {
+              "mode": "高铁",
+              "fromStop": "高铁「台北」",
+              "toStop": "高铁「台中」（乌日，接台铁 3340-新烏日）",
+              "detail": "普通对号座 NT$700"
+            }
+          ],
+          "tickets": "T-EX App 或高铁官网通常可提前 29 天（含乘车日）订位，早鸟指定班次最低 65 折，数量有限。官网按高铁站名点选。",
+          "tips": "高铁「台中」位于乌日，接台铁 3340-新烏日 前往 3300-臺中 市区，预留换乘时间。",
+          "links": [
+            {
+              "label": "高铁官方票价与订票",
+              "url": "https://www.thsrc.com.tw/"
+            }
+          ]
+        },
+        {
+          "name": "国道客运",
+          "tag": "省预算",
+          "durationText": "2.5–3 小时",
+          "fare": 335,
+          "fareText": "320–350",
+          "steps": [
+            {
+              "mode": "国道客运 1619／1620",
+              "fromStop": "台北转运站",
+              "toStop": "台中转运中心",
+              "detail": ""
+            }
+          ],
+          "tickets": "统联或国光官网、客运柜台。",
+          "tips": "交通尖峰可能延误。",
+          "links": [
+            {
+              "label": "统联客运",
+              "url": "https://www.ubus.com.tw/"
+            },
+            {
+              "label": "国光客运",
+              "url": "https://www.kingbus.com.tw/"
+            }
+          ]
+        }
+      ],
+      "charter": {
+        "durationText": "约 2–2.5 小时",
+        "seats5": [
+          3600,
+          4500
+        ],
+        "seats7": [
+          4500,
+          5500
+        ],
+        "channels": "Klook、KKday、Trip.com 或酒店代订，选择合法营运车辆，确认司机费、过路费、行李、车型和取消条件。"
+      },
+      "mountainHardship": false,
+      "from": "taipei"
+    },
+    {
+      "to": "sun_moon_lake",
+      "distanceKm": 215,
+      "durationText": "3–3.5 小时",
+      "publicOptions": [
+        {
+          "name": "高铁＋6670 日月潭线",
+          "tag": "换乘首选",
+          "durationText": "3–3.5 小时",
+          "fare": 895,
+          "steps": [
+            {
+              "mode": "高铁",
+              "fromStop": "高铁「台北」",
+              "toStop": "高铁「台中」（乌日，5号出口接6670）",
+              "detail": "约 NT$700"
+            },
+            {
+              "mode": "台湾好行 6670",
+              "fromStop": "高铁「台中」（5号出口）",
+              "toStop": "日月潭水社",
+              "detail": "约 85 分钟，预算 NT$195"
+            }
+          ],
+          "tickets": "T-EX App 或高铁官网通常可提前 29 天（含乘车日）订位，早鸟指定班次最低 65 折，数量有限。官网按高铁站名点选。 可刷悠游卡，在干城／高铁「台中」南投客运柜台购买来回票，也可查台湾好行套票或 Klook。",
+          "tips": "高铁与巴士之间留 30 分钟以上，乘搭巴士前先确认班次和末班。",
+          "links": [
+            {
+              "label": "高铁官方票价与订票",
+              "url": "https://www.thsrc.com.tw/"
+            },
+            {
+              "label": "6670 日月潭线",
+              "url": "https://www.taiwantrip.com.tw/Frontend/Route/Select_p?RouteID=R0005"
+            }
+          ]
+        },
+        {
+          "name": "国光客运 1833",
+          "tag": "直达备选",
+          "durationText": "约 4 小时",
+          "fare": 500,
+          "steps": [
+            {
+              "mode": "国光客运 1833",
+              "fromStop": "台北转运站",
+              "toStop": "日月潭水社",
+              "detail": ""
+            }
+          ],
+          "tickets": "国光客运官网、App 或车站柜台购票，先确认日期和余位。",
+          "tips": "直达班次有限，假日班次可能不同。先查国光和日月潭风景区公告，预留接驳时间。",
+          "links": [
+            {
+              "label": "国光客运",
+              "url": "https://www.kingbus.com.tw/"
+            },
+            {
+              "label": "日月潭官方长途客运指南",
+              "url": "https://www.sunmoonlake.gov.tw/Explore/Articles?a=119"
+            }
+          ]
+        }
+      ],
+      "charter": {
+        "durationText": "约 3–3.5 小时",
+        "seats5": [
+          4800,
+          5800
+        ],
+        "seats7": [
+          5800,
+          6800
+        ],
+        "channels": "Klook、KKday、Trip.com 或酒店代订，选择合法营运车辆，确认司机费、过路费、行李、车型和取消条件。"
+      },
+      "mountainHardship": false,
+      "from": "taipei"
+    },
+    {
+      "to": "sun_moon_lake",
+      "distanceKm": 75,
+      "durationText": "80–90 分钟",
+      "publicOptions": [
+        {
+          "name": "台湾好行 6670",
+          "tag": "直达首选",
+          "durationText": "80–90 分钟",
+          "fare": 195,
+          "steps": [
+            {
+              "mode": "台湾好行 6670",
+              "fromStop": "台中干城站／高铁「台中」（5号出口）",
+              "toStop": "日月潭水社",
+              "detail": ""
+            }
+          ],
+          "tickets": "可刷悠游卡，在干城／高铁「台中」南投客运柜台购买来回票，也可查台湾好行套票或 Klook。",
+          "tips": "官方一般单程 NT$193 左右，部分线路经九族文化村，向山延驶班次较少。",
+          "links": [
+            {
+              "label": "6670 日月潭线",
+              "url": "https://www.taiwantrip.com.tw/Frontend/Route/Select_p?RouteID=R0005"
+            }
+          ]
+        }
+      ],
+      "charter": {
+        "durationText": "约 75–100 分钟",
+        "seats5": [
+          2000,
+          2600
+        ],
+        "seats7": [
+          2600,
+          3200
+        ],
+        "channels": "Klook、KKday、Trip.com 或酒店代订，选择合法营运车辆，确认司机费、过路费、行李、车型和取消条件。"
+      },
+      "mountainHardship": false,
+      "from": "taichung"
+    },
+    {
+      "to": "alishan",
+      "distanceKm": 105,
+      "durationText": "约 3.5 小时",
+      "publicOptions": [
+        {
+          "name": "员林客运 6739",
+          "tag": "班次稀缺",
+          "durationText": "约 3–3.5 小时",
+          "fare": 340,
+          "steps": [
+            {
+              "mode": "台湾好行 6739",
+              "fromStop": "日月潭水社",
+              "toStop": "阿里山转运站",
+              "detail": "沿台21／台18山区道路"
+            }
+          ],
+          "tickets": "官方路线页预约或联系员林客运水里站（049-2770041），车上购票或刷电子票证。提前确认座位。",
+          "tips": "每天各方向仅两班。2026/12 起日月潭发 08:00、09:30，阿里山发 13:00、14:30。现金全票 NT$332、电子票证 NT$292，山区交管可能延误，行李空间有限。",
+          "links": [
+            {
+              "label": "6739 日月潭阿里山线",
+              "url": "https://www.taiwantrip.com.tw/Frontend/Route/Select_p?RouteID=R0099"
+            },
+            {
+              "label": "6739 班次公告",
+              "url": "https://www.taiwantrip.com.tw/Frontend/News/Detail/New0001983"
+            },
+            {
+              "label": "台21交管公告",
+              "url": "https://www.taiwantrip.com.tw/Frontend/News/Detail/New0002030"
+            }
+          ]
+        }
+      ],
+      "charter": {
+        "durationText": "约 3.5–4 小时",
+        "seats5": [
+          4000,
+          5000
+        ],
+        "seats7": [
+          5000,
+          6000
+        ],
+        "channels": "Klook、KKday、Trip.com 或酒店代订，选择合法营运车辆，确认司机费、过路费、行李、车型和取消条件。",
+        "sharedFare": [
+          1000,
+          1300
+        ],
+        "note": "山区公共交通班次极少，3 人及以上优先考虑包车或拼车，出发前确认道路管制。"
+      },
+      "mountainHardship": true,
+      "from": "sun_moon_lake"
+    },
+    {
+      "to": "alishan",
+      "distanceKm": 155,
+      "durationText": "3.5–4 小时",
+      "publicOptions": [
+        {
+          "name": "高铁＋7329 阿里山线 A",
+          "tag": "换乘首选",
+          "durationText": "3.5–4 小时",
+          "fare": 660,
+          "steps": [
+            {
+              "mode": "高铁",
+              "fromStop": "高铁「台中」（乌日）",
+              "toStop": "高铁「嘉義」（太保，接7329）",
+              "detail": "约 25–40 分钟，普通对号座 NT$380"
+            },
+            {
+              "mode": "台湾好行 7329",
+              "fromStop": "高铁「嘉義」（太保）",
+              "toStop": "阿里山转运站",
+              "detail": "约 2.5 小时，预算 NT$280"
+            }
+          ],
+          "tickets": "T-EX App 或高铁官网通常可提前 29 天（含乘车日）订位，早鸟指定班次最低 65 折，数量有限。官网按高铁站名点选。 7-11 ibon 或台湾好行官方预约渠道先划位，现场余位可依规定刷悠游卡。",
+          "tips": "山区路线易延误，预留换乘时间。",
+          "links": [
+            {
+              "label": "高铁官方票价与订票",
+              "url": "https://www.thsrc.com.tw/"
+            },
+            {
+              "label": "7329 阿里山线 A",
+              "url": "https://www.taiwantrip.com.tw/Frontend/Route/Select_P?RouteID=R0007"
+            }
+          ]
+        }
+      ],
+      "charter": {
+        "durationText": "约 3.5–4 小时",
+        "seats5": [
+          4500,
+          5500
+        ],
+        "seats7": [
+          5500,
+          6500
+        ],
+        "channels": "Klook、KKday、Trip.com 或酒店代订，选择合法营运车辆，确认司机费、过路费、行李、车型和取消条件。"
+      },
+      "mountainHardship": false,
+      "from": "taichung"
+    },
+    {
+      "to": "chiayi",
+      "distanceKm": 75,
+      "durationText": "2–2.5 小时",
+      "publicOptions": [
+        {
+          "name": "台湾好行 7322／7329",
+          "tag": "直达首选",
+          "durationText": "2–2.5 小时",
+          "fare": 265,
+          "fareText": "250–280",
+          "steps": [
+            {
+              "mode": "台湾好行 7322／7329",
+              "fromStop": "阿里山转运站",
+              "toStop": "台铁 4080-嘉義／高铁「嘉義」",
+              "detail": "7322 对应台铁 4080-嘉義，7329 对应高铁「嘉義」。"
+            }
+          ],
+          "tickets": "7-11 ibon 或台湾好行官方预约渠道先划位，现场余位可依规定刷悠游卡。",
+          "tips": "台铁 4080-嘉義 在市区，高铁「嘉義」在太保，按住宿地点选线。",
+          "links": [
+            {
+              "label": "7329 阿里山线 A",
+              "url": "https://www.taiwantrip.com.tw/Frontend/Route/Select_P?RouteID=R0007"
+            },
+            {
+              "label": "7322 阿里山线 B",
+              "url": "https://www.taiwantrip.com.tw/Frontend/Route/Select_p?RouteID=R0008"
+            }
+          ]
+        },
+        {
+          "name": "阿里山森林铁路",
+          "tag": "景观备选",
+          "durationText": "约 5 小时",
+          "fare": 600,
+          "steps": [
+            {
+              "mode": "阿里山森林铁路",
+              "fromStop": "阿里山站",
+              "toStop": "嘉义林铁站（邻接台铁 4080-嘉義）",
+              "detail": ""
+            }
+          ],
+          "tickets": "林铁官网按实际开放班次提前订票。",
+          "tips": "全程车次有限，路线与票价以林铁公告为准。",
+          "links": [
+            {
+              "label": "阿里山林铁订票",
+              "url": "https://afrts.forest.gov.tw/"
+            }
+          ]
+        }
+      ],
+      "charter": {
+        "durationText": "约 2–2.5 小时",
+        "seats5": [
+          2500,
+          3200
+        ],
+        "seats7": [
+          3200,
+          3800
+        ],
+        "channels": "Klook、KKday、Trip.com 或酒店代订，选择合法营运车辆，确认司机费、过路费、行李、车型和取消条件。"
+      },
+      "mountainHardship": false,
+      "from": "alishan"
+    },
+    {
+      "to": "tainan",
+      "distanceKm": 65,
+      "durationText": "约 45 分钟",
+      "publicOptions": [
+        {
+          "name": "台铁自强号",
+          "tag": "市区首选",
+          "durationText": "约 45 分钟",
+          "fare": 203,
+          "steps": [
+            {
+              "mode": "台铁自强号",
+              "fromStop": "4080-嘉義",
+              "toStop": "4220-臺南",
+              "detail": ""
+            }
+          ],
+          "tickets": "台铁官网、App 或车站窗口购票，自强号建议提前订座。 台铁官网订票直接输入 4 位车站代码最快，避免繁简体「臺/台」搜不到。",
+          "tips": "两端均在市区，减少接驳。不同车种票价有别。 普通全票按 2025 年 6 月 23 日生效的台铁自强号票价表估算。",
+          "links": [
+            {
+              "label": "台铁官方订票",
+              "url": "https://www.railway.gov.tw/"
+            },
+            {
+              "label": "台铁自强号官方票价表",
+              "url": "https://tip-tr4cdn.cdn.hinet.net/tra-tip-web/static/file/T-table1140508/1-a.pdf"
+            }
+          ]
+        },
+        {
+          "name": "高铁＋沙仑线",
+          "tag": "高铁备选",
+          "durationText": "约 1 小时",
+          "fare": 305,
+          "steps": [
+            {
+              "mode": "高铁",
+              "fromStop": "高铁「嘉義」（太保）",
+              "toStop": "高铁「台南」（接台铁 4272-沙崙）",
+              "detail": "约 19 分钟，NT$280"
+            },
+            {
+              "mode": "台铁沙仑线",
+              "fromStop": "4272-沙崙",
+              "toStop": "4220-臺南",
+              "detail": "约 25 分钟，NT$25"
+            }
+          ],
+          "tickets": "T-EX App 或高铁官网通常可提前 29 天（含乘车日）订位，早鸟指定班次最低 65 折，数量有限。官网按高铁站名点选。 台铁沙仑线可刷悠游卡。 台铁官网订票直接输入 4 位车站代码最快，避免繁简体「臺/台」搜不到。",
+          "tips": "台铁 4080-嘉義 与高铁「嘉義」需另接驳。台南市区 4220-臺南 与高铁「台南」之间搭沙仑线，经 4272-沙崙 转乘。",
+          "links": [
+            {
+              "label": "高铁官方票价与订票",
+              "url": "https://www.thsrc.com.tw/"
+            },
+            {
+              "label": "台铁官方订票",
+              "url": "https://www.railway.gov.tw/"
+            }
+          ]
+        }
+      ],
+      "charter": {
+        "durationText": "约 60–90 分钟",
+        "seats5": [
+          1800,
+          2400
+        ],
+        "seats7": [
+          2400,
+          3000
+        ],
+        "channels": "Klook、KKday、Trip.com 或酒店代订，选择合法营运车辆，确认司机费、过路费、行李、车型和取消条件。"
+      },
+      "mountainHardship": false,
+      "from": "chiayi"
+    },
+    {
+      "to": "taipei",
+      "distanceKm": 310,
+      "durationText": "约 2.5 小时",
+      "publicOptions": [
+        {
+          "name": "沙仑线＋台湾高铁",
+          "tag": "快速首选",
+          "durationText": "约 2.5 小时",
+          "fare": 1375,
+          "steps": [
+            {
+              "mode": "台铁沙仑线",
+              "fromStop": "4220-臺南",
+              "toStop": "4272-沙崙（接高铁「台南」）",
+              "detail": "约 25 分钟，NT$25"
+            },
+            {
+              "mode": "台湾高铁",
+              "fromStop": "高铁「台南」（接台铁 4272-沙崙）",
+              "toStop": "高铁「台北」",
+              "detail": "约 1 小时45分钟，NT$1,350"
+            }
+          ],
+          "tickets": "T-EX App 或高铁官网通常可提前 29 天（含乘车日）订位，早鸟指定班次最低 65 折，数量有限。官网按高铁站名点选。 台铁沙仑线可刷悠游卡。 台铁官网订票直接输入 4 位车站代码最快，避免繁简体「臺/台」搜不到。",
+          "tips": "台铁 4220-臺南 ↔ 4272-沙崙 接高铁「台南」，预留 20–30 分钟换乘。",
+          "links": [
+            {
+              "label": "高铁官方票价与订票",
+              "url": "https://www.thsrc.com.tw/"
+            },
+            {
+              "label": "台铁官方订票",
+              "url": "https://www.railway.gov.tw/"
+            }
+          ]
+        },
+        {
+          "name": "台铁自强号",
+          "tag": "省预算",
+          "durationText": "约 4.5 小时",
+          "fare": 891,
+          "steps": [
+            {
+              "mode": "台铁自强号",
+              "fromStop": "4220-臺南",
+              "toStop": "1000-臺北",
+              "detail": ""
+            }
+          ],
+          "tickets": "台铁官网、App 或车站窗口购票，自强号建议提前订座。 台铁官网订票直接输入 4 位车站代码最快，避免繁简体「臺/台」搜不到。",
+          "tips": "不同车次及车种耗时与票价不同。 普通全票按 2025 年 6 月 23 日生效的台铁自强号票价表估算。",
+          "links": [
+            {
+              "label": "台铁官方订票",
+              "url": "https://www.railway.gov.tw/"
+            },
+            {
+              "label": "台铁自强号官方票价表",
+              "url": "https://tip-tr4cdn.cdn.hinet.net/tra-tip-web/static/file/T-table1140508/1-a.pdf"
+            }
+          ]
+        }
+      ],
+      "charter": {
+        "durationText": "约 4–5 小时",
+        "seats5": [
+          6500,
+          8000
+        ],
+        "seats7": [
+          8000,
+          9500
+        ],
+        "channels": "Klook、KKday、Trip.com 或酒店代订，选择合法营运车辆，确认司机费、过路费、行李、车型和取消条件。",
+        "note": "长途通常高铁更省时，人少更省预算。"
+      },
+      "mountainHardship": false,
+      "from": "tainan"
+    },
+    {
+      "to": "tainan",
+      "distanceKm": 160,
+      "durationText": "约 1.5 小时",
+      "publicOptions": [
+        {
+          "name": "高铁＋沙仑线",
+          "tag": "快速首选",
+          "durationText": "约 1.5 小时",
+          "fare": 675,
+          "steps": [
+            {
+              "mode": "高铁",
+              "fromStop": "高铁「台中」（乌日，接台铁 3340-新烏日）",
+              "toStop": "高铁「台南」（接台铁 4272-沙崙）",
+              "detail": "约 45 分钟，NT$650"
+            },
+            {
+              "mode": "台铁沙仑线",
+              "fromStop": "4272-沙崙",
+              "toStop": "4220-臺南",
+              "detail": "约 25 分钟，NT$25"
+            }
+          ],
+          "tickets": "T-EX App 或高铁官网通常可提前 29 天（含乘车日）订位，早鸟指定班次最低 65 折，数量有限。官网按高铁站名点选。 台铁沙仑线可刷悠游卡。 台铁官网订票直接输入 4 位车站代码最快，避免繁简体「臺/台」搜不到。",
+          "tips": "高铁「台中」与台铁 3340-新烏日 共站，高铁「台南」邻接台铁 4272-沙崙；市区接驳时间另计。",
+          "links": [
+            {
+              "label": "高铁官方票价与订票",
+              "url": "https://www.thsrc.com.tw/"
+            },
+            {
+              "label": "台铁官方订票",
+              "url": "https://www.railway.gov.tw/"
+            }
+          ]
+        },
+        {
+          "name": "台铁自强号",
+          "tag": "省预算",
+          "durationText": "约 2 小时",
+          "fare": 363,
+          "steps": [
+            {
+              "mode": "台铁自强号",
+              "fromStop": "3300-臺中",
+              "toStop": "4220-臺南",
+              "detail": ""
+            }
+          ],
+          "tickets": "台铁官网、App 或车站窗口购票，自强号建议提前订座。 台铁官网订票直接输入 4 位车站代码最快，避免繁简体「臺/台」搜不到。",
+          "tips": "可直达两城市市中心。",
+          "links": [
+            {
+              "label": "台铁官方订票",
+              "url": "https://www.railway.gov.tw/"
+            }
+          ]
+        }
+      ],
+      "charter": {
+        "durationText": "约 2–2.5 小时",
+        "seats5": [
+          3500,
+          4500
+        ],
+        "seats7": [
+          4500,
+          5500
+        ],
+        "channels": "Klook、KKday、Trip.com 或酒店代订，选择合法营运车辆，确认司机费、过路费、行李、车型和取消条件。"
+      },
+      "mountainHardship": false,
+      "from": "taichung"
+    },
+    {
+      "to": "alishan",
+      "distanceKm": 265,
+      "durationText": "4.5–5 小时",
+      "publicOptions": [
+        {
+          "name": "高铁＋7329 阿里山线 A",
+          "tag": "换乘首选",
+          "durationText": "4.5–5 小时",
+          "fare": 1360,
+          "steps": [
+            {
+              "mode": "高铁",
+              "fromStop": "高铁「台北」",
+              "toStop": "高铁「嘉義」（太保，接7329）",
+              "detail": "约 1.5 小时，NT$1,080"
+            },
+            {
+              "mode": "台湾好行 7329",
+              "fromStop": "高铁「嘉義」（太保）",
+              "toStop": "阿里山转运站",
+              "detail": "约 2.5 小时，预算 NT$280"
+            }
+          ],
+          "tickets": "T-EX App 或高铁官网通常可提前 29 天（含乘车日）订位，早鸟指定班次最低 65 折，数量有限。官网按高铁站名点选。 7-11 ibon 或台湾好行官方预约渠道先划位，现场余位可依规定刷悠游卡。",
+          "tips": "不要订太晚的高铁，留足山区末班车衔接时间。",
+          "links": [
+            {
+              "label": "高铁官方票价与订票",
+              "url": "https://www.thsrc.com.tw/"
+            },
+            {
+              "label": "7329 阿里山线 A",
+              "url": "https://www.taiwantrip.com.tw/Frontend/Route/Select_P?RouteID=R0007"
+            }
+          ]
+        }
+      ],
+      "charter": {
+        "durationText": "约 4.5–5.5 小时",
+        "seats5": [
+          6000,
+          7500
+        ],
+        "seats7": [
+          7500,
+          9000
+        ],
+        "channels": "Klook、KKday、Trip.com 或酒店代订，选择合法营运车辆，确认司机费、过路费、行李、车型和取消条件。"
+      },
+      "mountainHardship": false,
+      "from": "taipei"
+    },
+    {
+      "to": "taoyuan",
+      "distanceKm": 285,
+      "durationText": "约 2.5 小时",
+      "publicOptions": [
+        {
+          "name": "沙仑线＋高铁＋机场捷运",
+          "tag": "快速首选",
+          "durationText": "约 2.5 小时",
+          "fare": 1250,
+          "steps": [
+            {
+              "mode": "台铁沙仑线",
+              "fromStop": "4220-臺南",
+              "toStop": "4272-沙崙（接高铁「台南」）",
+              "detail": "约 NT$25"
+            },
+            {
+              "mode": "高铁",
+              "fromStop": "高铁「台南」（接台铁 4272-沙崙）",
+              "toStop": "高铁「桃園」（机捷 A18 接机场）",
+              "detail": "约 1 小时25分钟，NT$1,190"
+            },
+            {
+              "mode": "机场捷运",
+              "fromStop": "机捷 A18（高铁「桃園」）",
+              "toStop": "桃园机场 A12／A13",
+              "detail": "约 20 分钟，NT$35"
+            }
+          ],
+          "tickets": "T-EX App 或高铁官网通常可提前 29 天（含乘车日）订位，早鸟指定班次最低 65 折，数量有限。官网按高铁站名点选。 机捷可使用悠游卡或在车站售票机购票。 台铁官网订票直接输入 4 位车站代码最快，避免繁简体「臺/台」搜不到。",
+          "tips": "高铁「桃園」接机捷 A18 往机场航站；国际航班留足报到与安检时间。",
+          "links": [
+            {
+              "label": "台铁官方订票",
+              "url": "https://www.railway.gov.tw/"
+            },
+            {
+              "label": "高铁官方票价与订票",
+              "url": "https://www.thsrc.com.tw/"
+            },
+            {
+              "label": "桃园机场捷运",
+              "url": "https://www.tymetro.com.tw/"
+            }
+          ]
+        }
+      ],
+      "charter": {
+        "durationText": "约 3.5–4.5 小时",
+        "seats5": [
+          5800,
+          7000
+        ],
+        "seats7": [
+          7000,
+          8500
+        ],
+        "channels": "Klook、KKday、Trip.com 或酒店代订，选择合法营运车辆，确认司机费、过路费、行李、车型和取消条件。"
+      },
+      "mountainHardship": false,
+      "from": "tainan"
+    },
+    {
+      "to": "taoyuan",
+      "distanceKm": 140,
+      "durationText": "约 1.5 小时",
+      "publicOptions": [
+        {
+          "name": "高铁＋机场捷运",
+          "tag": "快速首选",
+          "durationText": "约 1.5 小时",
+          "fare": 575,
+          "steps": [
+            {
+              "mode": "高铁",
+              "fromStop": "高铁「台中」（乌日）",
+              "toStop": "高铁「桃園」（机捷 A18 接机场）",
+              "detail": "约 38 分钟，NT$540"
+            },
+            {
+              "mode": "机场捷运",
+              "fromStop": "机捷 A18（高铁「桃園」）",
+              "toStop": "桃园机场 A12／A13",
+              "detail": "约 20 分钟，NT$35"
+            }
+          ],
+          "tickets": "T-EX App 或高铁官网通常可提前 29 天（含乘车日）订位，早鸟指定班次最低 65 折，数量有限。官网按高铁站名点选。 机捷可使用悠游卡或在车站售票机购票。",
+          "tips": "选择正确航站并留足国际航班报到时间。",
+          "links": [
+            {
+              "label": "高铁官方票价与订票",
+              "url": "https://www.thsrc.com.tw/"
+            },
+            {
+              "label": "桃园机场捷运",
+              "url": "https://www.tymetro.com.tw/"
+            }
+          ]
+        },
+        {
+          "name": "统联客运 1623",
+          "tag": "直达备选",
+          "durationText": "约 2.5 小时",
+          "fare": 440,
+          "fareText": "约 390–490",
+          "steps": [
+            {
+              "mode": "统联客运 1623",
+              "fromStop": "台中转运中心",
+              "toStop": "桃园机场",
+              "detail": ""
+            }
+          ],
+          "tickets": "台中出发可查统联订票。机场出发临柜购票。",
+          "tips": "依实际车种与日期查询票价，国道易堵车。",
+          "links": [
+            {
+              "label": "统联客运",
+              "url": "https://www.ubus.com.tw/"
+            }
+          ]
+        }
+      ],
+      "charter": {
+        "durationText": "约 2–2.5 小时",
+        "seats5": [
+          3000,
+          3800
+        ],
+        "seats7": [
+          3800,
+          4600
+        ],
+        "channels": "Klook、KKday、Trip.com 或酒店代订，选择合法营运车辆，确认司机费、过路费、行李、车型和取消条件。"
+      },
+      "mountainHardship": false,
+      "from": "taichung"
+    }
+  ],
+  "railReference": {
+    "tra": [
+      {
+        "code": "1000",
+        "name": "臺北"
+      },
+      {
+        "code": "7360",
+        "name": "瑞芳"
+      },
+      {
+        "code": "3300",
+        "name": "臺中"
+      },
+      {
+        "code": "3340",
+        "name": "新烏日",
+        "note": "接高铁「台中」"
+      },
+      {
+        "code": "4080",
+        "name": "嘉義"
+      },
+      {
+        "code": "4220",
+        "name": "臺南"
+      },
+      {
+        "code": "4272",
+        "name": "沙崙",
+        "note": "接高铁「台南」"
+      },
+      {
+        "code": "4340",
+        "name": "新左營",
+        "note": "接高铁「左營」，勿选 4350-左營"
+      },
+      {
+        "code": "4400",
+        "name": "高雄"
+      },
+      {
+        "code": "5120",
+        "name": "枋寮",
+        "note": "往垦丁客运接驳"
+      }
+    ],
+    "hsr": [
+      "南港",
+      "台北",
+      "板橋",
+      "桃園",
+      "新竹",
+      "苗栗",
+      "台中",
+      "彰化",
+      "雲林",
+      "嘉義",
+      "台南",
+      "左營"
+    ],
+    "traSource": "https://www.railway.gov.tw/tra-tip-web/tip/tip001/tip111/view",
+    "hsrSource": "https://www.thsrc.com.tw/ArticleContent/99e64de4-a5eb-4081-ad3c-c3596b4f307f"
+  }
+}

@@ -1,6 +1,6 @@
 const GOATCOUNTER_CODE = '';
-const BOARD_FORM_URL = '';
-const XHS_FEEDBACK_URL = 'https://www.xiaohongshu.com/user/profile/5f329e96000000000101d741';
+// 全站小红书攻略笔记链接，更新时保留完整分享参数。
+const XHS_POST_URL = 'https://www.xiaohongshu.com/discovery/item/6b255eb2000000000f031395?source=webshare&xhsshare=pc_web&xsec_token=ABSJ02plRRrI9fS1pPwiC7BHMZRx2i36irkFjbsEMjBVQ=&xsec_source=pc_share';
 const XHS_ACCOUNT_ID = '';
 
 const PLAN_STORAGE_KEY = `tw_trip_workspace_v1:${new URL('.', window.location.href).pathname}`;
@@ -329,6 +329,16 @@ function getSelectedSpots() {
   return scheduledSpots.filter(spot => getVisitStatus(spot.id) !== 'skipped');
 }
 
+function getArrivalStop() {
+  const arrivalId = planDays[0]?.arrivalId || (planner.edits[planKey()] ? 'spot-1' : null);
+  if (!arrivalId) return null;
+  const stops = getSelectedSpots().filter(isMapSpot);
+  // The airport is kept as a unique selectable spot on the return day.
+  // On generated schedules its arrival is an implicit first connection.
+  if (stops[0]?.day !== 1 || !stops.some(spot => spot.id === arrivalId && spot.day === planner.duration)) return null;
+  return { ...pool.get(arrivalId), day: 1, order: 0 };
+}
+
 function getFilteredSpots() {
   const query = searchQuery.trim().toLowerCase();
   return scheduledSpots.filter(spot => {
@@ -405,7 +415,8 @@ function renderMap(spots, shouldFitBounds = false) {
   // 1. 绘制路线折线
   if (currentDay === 'all') {
     // 全程用淡色虚线串联，再按天画实线。
-    const allCoords = spots.map(s => [s.lat, s.lng]);
+    const arrival = !searchQuery.trim() && quickFilter === 'all' ? getArrivalStop() : null;
+    const allCoords = [...(arrival ? [arrival] : []), ...spots].map(s => [s.lat, s.lng]);
     if (allCoords.length > 1) {
       L.polyline(allCoords, {
         color: '#94A3B8',
@@ -422,6 +433,10 @@ function renderMap(spots, shouldFitBounds = false) {
     if (!byDay[s.day]) byDay[s.day] = [];
     byDay[s.day].push(s);
   });
+  if (currentDay === 1 && quickFilter === 'all' && !searchQuery.trim() && byDay[1]?.length) {
+    const arrival = getArrivalStop();
+    if (arrival) byDay[1].unshift(arrival);
+  }
 
   Object.keys(byDay).forEach(dayNum => {
     const daySpots = byDay[dayNum];
@@ -570,9 +585,14 @@ function renderSpotsList(spots) {
   const isFiltering = quickFilter !== 'all' || Boolean(searchQuery.trim());
   const previousStops = new Map();
   const lastByDay = new Map();
+  const transitPrevious = new Map();
+  let lastStop = getArrivalStop();
   for (const spot of getSelectedSpots().filter(isMapSpot)) {
-    previousStops.set(spot.id, lastByDay.get(spot.day));
+    const previous = lastByDay.get(spot.day);
+    previousStops.set(spot.id, previous);
+    transitPrevious.set(spot.id, previous || lastStop);
     lastByDay.set(spot.day, spot);
+    lastStop = spot;
   }
   const groups = dayNumbers.map(day => {
     if (currentDay !== 'all' && currentDay !== day) return '';
@@ -583,7 +603,8 @@ function renderSpotsList(spots) {
       <section class="space-y-2.5" aria-labelledby="day-group-${day}">
         ${renderDayHeader(day)}
         ${renderDailyFields(day)}
-        ${daySpots.length ? daySpots.map(spot => spot.privateStop ? renderPrivateSpot(spot) : renderSpotCard(spot, previousStops.get(spot.id))).join('') : emptyState ? renderEmptyDay(emptyState) : '<p class="text-xs text-notionMuted">这一天没有符合当前筛选的景点。</p>'}
+        ${daySpots.length ? daySpots.map(spot => spot.privateStop ? renderPrivateSpot(spot) :
+          renderTransitConnector(transitPrevious.get(spot.id), spot) + renderSpotCard(spot, previousStops.get(spot.id))).join('') : emptyState ? renderEmptyDay(emptyState) : '<p class="text-xs text-notionMuted">这一天没有符合当前筛选的景点。</p>'}
       </section>
     `;
   }).join('');
@@ -867,6 +888,7 @@ function renderAll(shouldFitBounds = false) {
   renderMap(filtered.filter(spot => isMapSpot(spot) && getVisitStatus(spot.id) !== 'skipped'), shouldFitBounds);
   renderSpotsList(filtered);
   updateCheckInProgress();
+  refreshTransitLedger();
 }
 
 /**
@@ -971,6 +993,7 @@ function initToolboxLiveData(modal) {
       currencyStatus.textContent = `每日动态更新${cadence}${updated}`;
     }
     setRates(snapshot);
+    updateTransitExchangeRate(snapshot);
   }
 
   function renderWeather(state, snapshot) {
@@ -1012,9 +1035,12 @@ function initToolboxLiveData(modal) {
 function initFeedback() {
   const card = document.getElementById('beta-feedback');
   const link = document.getElementById('xhs-feedback-link');
-  if (/^https:\/\//i.test(XHS_FEEDBACK_URL.trim())) {
-    link.href = XHS_FEEDBACK_URL.trim();
-    link.hidden = false;
+  const postUrl = XHS_POST_URL.trim();
+  if (/^https:\/\//i.test(postUrl)) {
+    document.querySelectorAll('[data-xhs-post]').forEach(anchor => {
+      anchor.href = postUrl;
+      anchor.hidden = false;
+    });
   }
   const account = XHS_ACCOUNT_ID.trim();
   if (account) {
@@ -1085,6 +1111,29 @@ function initPlanReset(modal) {
   modal.addEventListener('close', hideConfirmation);
 }
 
+function initRailReference() {
+  const reference = transitKnowledge?.railReference;
+  const details = document.getElementById('rail-station-reference');
+  if (!reference?.tra?.length || !reference.hsr?.length) return;
+  const codes = document.getElementById('tra-reference-codes');
+  codes.innerHTML = reference.tra.map(({ code, name, note }) => `
+    <button type="button" class="rail-code-chip" data-copy-station="${escapeHtml(code)}" aria-label="复制 ${escapeHtml(code)} ${escapeHtml(name)}">
+      <span class="rail-code-name"><strong>${escapeHtml(code)}</strong><span>-${escapeHtml(name)}</span></span>
+      ${note ? `<small>${escapeHtml(note)}</small>` : ''}
+    </button>
+  `).join('');
+  document.getElementById('hsr-reference-names').innerHTML = reference.hsr.map((name, index) =>
+    `<span>${escapeHtml(name)}${index < reference.hsr.length - 1 ? ' →' : ''}</span>`
+  ).join(' ');
+  document.getElementById('tra-reference-source').href = reference.traSource;
+  document.getElementById('hsr-reference-source').href = reference.hsrSource;
+  codes.addEventListener('click', event => {
+    const code = event.target.closest('[data-copy-station]')?.dataset.copyStation;
+    if (/^\d{4}$/.test(code)) copyTextToClipboard(code, `已复制 ${code}`);
+  });
+  details.hidden = false;
+}
+
 function initToolbox() {
   const toolbox = trip.toolbox;
   if (!toolbox) return;
@@ -1112,11 +1161,22 @@ function initToolbox() {
     `;
   }).join('');
   initChecklist(toolbox.checklist);
+  initRailReference();
   const modal = document.getElementById('toolbox-modal');
   const openLiveData = initToolboxLiveData(modal);
+  const tabs = modal.querySelectorAll('[data-toolbox-tab]');
+  tabs.forEach(button => button.addEventListener('click', () => {
+    tabs.forEach(tab => {
+      const selected = tab === button;
+      tab.setAttribute('aria-pressed', String(selected));
+      document.getElementById(tab.getAttribute('aria-controls')).hidden = !selected;
+    });
+    modal.querySelector('.toolbox-content').scrollTop = 0;
+  }));
   const open = document.getElementById('btn-toolbox');
   open.hidden = false;
   open.addEventListener('click', () => {
+    document.getElementById('rail-station-reference').open = false;
     modal.showModal();
     openLiveData();
   });
@@ -1161,8 +1221,8 @@ function rebuildPlan() {
   DAY_META = Object.fromEntries(planDays.map(day => [
     day.day, {
       label: `Day ${day.day}`,
-      color: sourceDayMeta[day.day].color,
-      emptyState: duration === 9 ? sourceDayMeta[day.day].emptyState : undefined,
+      color: sourceDayMeta[day.day]?.color || sourceDayMeta[(day.day - 1) % 9 + 1].color,
+      emptyState: duration === 9 ? sourceDayMeta[day.day]?.emptyState : undefined,
       ...day,
     },
   ]));
@@ -1213,15 +1273,16 @@ function loadSharedPlan() {
 }
 
 function refreshPlan(shouldFit = true) {
-  const selected = [planner.nickname.trim(), ROUTE_NAMES[planner.duration], TRAVEL_STYLES[planner.style]];
+  const selected = [planner.nickname.trim(), tripDurationLabel(planner.duration), TRAVEL_STYLES[planner.style]];
   if (planner.departureDate) selected.push(`${planner.departureDate.slice(5).replace('-', '/')}出发`);
   document.getElementById('preference-summary').textContent = selected.filter(Boolean).join(' · ');
   renderDayPills();
   renderAll(shouldFit);
 }
 
-function applyPreferences(settings) {
-  Object.assign(planner, settings, { onboardedV22: true });
+function applyPreferences(settings, completeOnboarding = true) {
+  Object.assign(planner, settings);
+  if (completeOnboarding) planner.onboardedV22 = true;
   rebuildPlan();
   currentDay = 'all';
   activeSpotId = null;
@@ -1319,10 +1380,11 @@ function initPlanSharing() {
 
 window.addEventListener('DOMContentLoaded', async () => {
   try {
-    const response = await fetch('./spots.json');
+    const [response] = await Promise.all([fetch('./spots.json'), loadTransitKnowledge()]);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     ({ trip, DAY_META: sourceDayMeta, SPOTS, plans } = await response.json());
     if (!trip?.title || !sourceDayMeta || !Array.isArray(SPOTS) || !plans?.[9]) throw new Error('Invalid trip data');
+    plans = buildPlanCatalog(plans);
   } catch (err) {
     console.error('Could not load spots.json:', err);
     document.getElementById('map-status-sub').textContent = '行程加载失败，请刷新页面重试。';
@@ -1338,6 +1400,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     target.remove();
   }, true);
 
+  SPOTS.forEach(assignTransitZone);
   pool = new Map(SPOTS.map(spot => [spot.id, spot]));
   rebuildPlan();
   const shareMessage = loadSharedPlan();
@@ -1348,6 +1411,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   initTravelBoard();
   initSpotWorkbench();
   initMap();
+  initTransit();
   refreshPlan(false);
   const hero = initOnboarding();
   if (shareMessage.startsWith('已载入')) {
